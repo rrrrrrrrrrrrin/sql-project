@@ -201,3 +201,74 @@ In frontend job add:
 - name: Run frontend tests
   working-directory: frontend
   run: npm run test
+
+
+3.1 Docker 
+React will be served by Nginx in the production container. 
+Nginx will forward API requests to FastAPI. 
+This means the browser doesn't need to know the internal Docker network.
+
+
+3.2 Backend Docker. In backend folder:
+Dockerfile.yml
+.dockerignore
+
+Current local command uses 127.0.0.1, which is appropriate for local development. 
+Inside Docker, FastAPI needs to listen on 0.0.0.0 so other containers can reach it.
+
+
+3.3 Frontend Docker. In frontend:
+- Your React application is different from FastAPI.
+
+Vite builds the React project into static files, 
+usually inside the dist/ directory.
+
+We don't need Node.js to serve those files in production. 
+Nginx can do that.
+
+We'll use a multi-stage Docker build:
+1. Node.js builds the React application.
+2. Nginx serves the resulting static files.
+
+This avoids including all the Node.js build tools in the final frontend image. 
+Docker recommends multi-stage builds for separating build and runtime environments.
+
+Dockerfile.yml
+
+- Nginx configuration
+In development, your vite.config.js contains:
+proxy: {
+    "/api": {
+        target: "http://localhost:8080",
+        changeOrigin: true
+    }
+}
+
+This proxy only applies to Vite's development server.
+When we use Nginx in production, it needs its own proxy configuration.
+
+nginx.conf
+
+proxy_pass http://backend:8080;
+Here, backend is the Docker Compose service name, not localhost.
+Docker's internal DNS allows containers on the same Compose network 
+to communicate using service names.
+
+Now requests work like this:
+Browser
+   |
+   v
+Nginx (Frontend)
+   |
+   | GET /api/games
+   |
+   v
+FastAPI (Backend)
+   |
+   v
+SQLAlchemy
+   |
+   v
+PostgreSQL
+
+- .dockerignore
