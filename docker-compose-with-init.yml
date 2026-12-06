@@ -1,26 +1,89 @@
 services:
+  # Backend service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # Will read the JWT_SECRET_KEY from the .env.docker file
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+
+    depends_on:
+      postgres:  # PostgreSQL service name
+        condition: service_healthy
+
+    # Expose backend locally for debugging and Swagger
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+
+  # PostgreSQL database service
   postgres:
     image: postgres:17-alpine
     container_name: gamestore_db
     restart: always
+
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: gamestore
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
     ports:
       - "5433:5432"
+
     volumes:
       - ./database/db-data:/db-data
       - ./pgdata:/var/lib/postgresql/data 
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro 
 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gamestore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # pgAdmin service
   pgadmin:
     image: dpage/pgadmin4:9.18
     container_name: gamestore_pgadmin
+    
     environment:
-      PGADMIN_DEFAULT_EMAIL: 0arinaberdieva@gmail.com
-      PGADMIN_DEFAULT_PASSWORD: password
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
+
       - "5050:80"
+
     depends_on:
       - postgres

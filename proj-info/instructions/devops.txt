@@ -272,3 +272,89 @@ SQLAlchemy
 PostgreSQL
 
 - .dockerignore
+
+
+3.4 Environment Variables
+Backend currently uses (backend/.env): DATABASE_URL and JWT_SECRET_KEY.
+
+Inside Docker, the database hostname must change.
+
+Service postgres in the docker compose init file:
+Locally (from Windows): localhost:5433 (host port).
+Inside Docker container: postgres:5432 (docker service name + container port).
+
+The reason is that localhost inside the backend container 
+refers to the backend container itself, not PostgreSQL.
+
+Create a root file .env.docker. 
+Add it to .gitignore (never commit this file bcs of JWT_SECRET_KEY).
+
+
+3.5 Update Docker Compose (docker-compose-with-init.yml)
+It already contains PostgreSQL, pgAdmin and the important bind mount:
+- ./pgdata:/var/lib/postgresql/data
+
+We must preserve this.
+
+Compose's long-form depends_on with service_healthy lets us wait 
+for PostgreSQL and FastAPI health checks before starting dependent services.
+
+Why expose ports of services:
+Address                    Purpose
+localhost:5173             GameStore frontend through Nginx
+localhost:8080/docs        FastAPI Swagger
+Existing PostgreSQL port   Local DB access, if needed
+Existing pgAdmin port      Database administration
+
+Since your pgdata (volumes:
+  - ./pgdata:/var/lib/postgresql/data) already exists, Docker won't automatically 
+rerun init.sql just because the container is rebuilt.
+Never run this command during our setup: [docker compose down -v].
+And don't delete pgdata/.
+
+Add backend, frontend service and health check for postgres.
+
+
+3.6 Build and launch GameStore
+After creating the Dockerfiles and merging the Compose configuration 
+(for postgres, backend, frontend services), we'll use the following commands.
+
+Before launching, stop the locally running Vite and Uvicorn 
+processes with Ctrl+C in their respective terminals, 
+so their ports don't conflict with the containers.
+
+1) Validate Compose:
+docker compose --env-file .env.docker -f docker-compose-with-init.yml config
+
+2) Build the two application images:
+docker compose --env-file .env.docker -f docker-compose-with-init.yml build backend frontend
+
+3) Start the application:
+docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d
+
+4) Check running containers:
+docker compose -f docker-compose-with-init.yml ps
+
+5) Check backend logs:
+docker compose -f docker-compose-with-init.yml logs backend
+
+6) Check frontend logs:
+docker compose -f docker-compose-with-init.yml logs frontend
+
+
+Test the application.
+Frontend: localhost:5173
+Swagger: localhost:5173/docs
+API health: localhost:5173/api/health
+
+
+To stop the stack without removing database volumes:
+docker compose -f docker-compose-with-init.yml down
+
+
+
+4.1 CI/CD
+ 
+
+
+
