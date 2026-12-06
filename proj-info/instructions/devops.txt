@@ -210,7 +210,7 @@ This means the browser doesn't need to know the internal Docker network.
 
 
 3.2 Backend Docker. In backend folder:
-Dockerfile.yml
+Dockerfile (no extension)
 .dockerignore
 
 Current local command uses 127.0.0.1, which is appropriate for local development. 
@@ -233,7 +233,7 @@ We'll use a multi-stage Docker build:
 This avoids including all the Node.js build tools in the final frontend image. 
 Docker recommends multi-stage builds for separating build and runtime environments.
 
-Dockerfile.yml
+- Dockerfile (no extension)
 
 - Nginx configuration
 In development, your vite.config.js contains:
@@ -247,7 +247,7 @@ proxy: {
 This proxy only applies to Vite's development server.
 When we use Nginx in production, it needs its own proxy configuration.
 
-nginx.conf
+- nginx.conf
 
 proxy_pass http://backend:8080;
 Here, backend is the Docker Compose service name, not localhost.
@@ -323,23 +323,48 @@ Before launching, stop the locally running Vite and Uvicorn
 processes with Ctrl+C in their respective terminals, 
 so their ports don't conflict with the containers.
 
+And open Docker app.
+
 1) Validate Compose:
 docker compose --env-file .env.docker -f docker-compose-with-init.yml config
 
 2) Build the two application images:
-docker compose --env-file .env.docker -f docker-compose-with-init.yml build backend frontend
+[docker compose --env-file .env.docker -f docker-compose-with-init.yml build backend frontend]
+
+We build two separate Docker images because GameStore has 
+two separate applications: a frontend and a backend. 
+They use different technologies and have different responsibilities.
+
+A Docker image is like a packaged template containing everything needed to run an application.
+
+For example, a backend image contains:
+- Python runtime.
+- FastAPI and other Python libraries.
+- SQLALchemy.
+- PostgreSQL driver.
+- Your backend source code.
+- Configuration needed to start the application.
+A container is a running instance created from an image.
+Application's responsibility is to process requests, authenticate users and communicate with PostgreSQL.
+
+frontend application:
+- Node.js build environment (used during image construction).
+- React application.
+- Production static files.
+- Nginx web server.
+Its responsibility is to display the GameStore website and forward API requests to the backend.
 
 3) Start the application:
 docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d
 
 4) Check running containers:
-docker compose -f docker-compose-with-init.yml ps
+docker compose --env-file .env.docker -f docker-compose-with-init.yml ps
 
 5) Check backend logs:
-docker compose -f docker-compose-with-init.yml logs backend
+docker compose --env-file .env.docker -f docker-compose-with-init.yml logs backend
 
 6) Check frontend logs:
-docker compose -f docker-compose-with-init.yml logs frontend
+docker compose --env-file .env.docker -f docker-compose-with-init.yml logs frontend
 
 
 Test the application.

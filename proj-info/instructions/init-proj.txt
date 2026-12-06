@@ -1,3 +1,8 @@
+NOW, in root folder (after Docker step (3) from proj-info/instructions/devops):
+docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d
+
+
+BEFORE (without Docker compose for all services):
 1. In main folder: 
    docker compose -f docker-compose-with-init.yml up -d
    docker exec -it gamestore_db sh 
@@ -10,4 +15,8 @@
    npm run dev
    localhost:5173
 
-If node_modules folder is deleted from frontend, npm install to restore it.
+
+If node_modules folder is deleted from frontend, 
+npm install (in frontend folder) to restore it.
+
+
