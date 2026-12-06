@@ -378,8 +378,32 @@ docker compose -f docker-compose-with-init.yml down
 
 
 
-4.1 CI/CD
- 
+4.1 CI/CD: Add Docker image publishing to your workflow
+The new job will run only after frontend and backend jobs pass, 
+and only for pushes to main—not for pull requests.
+
+It will publish two images to GHCR:
+- ghcr.io/OWNER/REPOSITORY-frontend
+- ghcr.io/OWNER/REPOSITORY-backend
+
+Each image will get a latest tag and a commit-specific tag, 
+so you can identify exactly which version was built.
+
+Add a job to .github/workflows/ci.yml.
+
+This uses Docker's maintained Buildx, 
+login and build-push actions, 
+with separate build contexts for your two Dockerfiles. 
+
+GitHub's documentation describes the same GHCR authentication approach 
+using github.actor and GITHUB_TOKEN.
+
+You do not need to create a personal access token 
+or add a new GitHub secret for this. 
+The job uses the automatically provided GITHUB_TOKEN, 
+with packages: write permission.
+
+Add, commit, push.
 
 
 
