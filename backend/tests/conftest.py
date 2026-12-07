@@ -26,11 +26,12 @@ if make_url(TEST_DATABASE_URL).database != "gamestore_test":
 # Configure environment BEFORE importing the application
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 
-# Provide a test-only JWT secret
-os.environ.setdefault(
-    "JWT_SECRET_KEY",
-    "test-secret-key-for-tests"
+# Provide a test-only JWT secret (at least 32 bytes for HS256)
+os.environ["JWT_SECRET_KEY"] = (
+    "pytest-only-secret-key-for-gamestore-tests-2026"
 )
+# This is a placeholder for the actual secret key that would be used in production
+# It's only for testing purposes in the CI environment
 
 # Import the application only after configuring the environment
 from main import app, engine

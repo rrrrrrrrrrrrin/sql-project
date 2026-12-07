@@ -1,0 +1,99 @@
+1) Frontend — валидация данных
+Проверим регистрацию, авторизацию, форму публикации игры, 
+обязательные поля, ограничения длины, форматы и сообщения об ошибках.
+2) Backend — Pydantic
+Проверим RegisterRequest, GameCreate и остальные Pydantic-модели. 
+Убедимся, что backend отклоняет некорректные данные независимо от frontend.
+3) Database — структура и ограничения
+Проверим таблицы, первичные и внешние ключи, UNIQUE, CHECK, NOT NULL, каскадное удаление и целостность данных.
+4) SQLAlchemy ORM
+Добавим ORM-модели, настроим отношения между таблицами и постепенно переведём запросы с SQLAlchemy Core на ORM.
+5) Alembic — миграции
+Настроим версионирование схемы базы данных, чтобы изменения структуры можно было применять без ручного пересоздания базы.
+
+1. Frontend and backend:
+Username	1–32 символа, не только пробелы
+Email	        корректный формат, максимум 254 символа
+Password	от 8 до 128 символов при регистрации
+Game title	1–100 символов
+Release date	корректная дата
+Genre	        1–50 символов
+Price	        от 0 до 99 999 999.99, максимум 2 знака после запятой
+Role	        новые пользователи могут регистрироваться только как user
+
+Для входа в аккаунт не будем требовать минимум 8 символов у пароля: 
+это позволит не заблокировать ранее созданные аккаунты, если у них пароль короче.
+
+Валидацию будем делать в двух местах:
+1. Frontend: помогает пользователю сразу увидеть неправильный ввод.
+2. Backend: повторно проверяет данные через Pydantic, 
+   потому что HTTP-запрос можно отправить и без нашего React-интерфейса.
+
+Edit 
+frontend/src/App.jsx
+backend/main.py, backend/requirements.yml
+
+
+Afterwards, in VSC terminal. 
+Check that validation works.
+
+cd backend
+.\.venv\Scripts\python.exe -m compileall -q main.py
+.\.venv\Scripts\python.exe -m pytest
+
+cd frontend 
+npm run test
+npm run build
+
+http://localhost:8080/docs
+Ввод	                               Ожидаемый результат
+Username из пробелов	               HTTP 422
+Слишком длинный username               HTTP 422
+Неправильный email	               HTTP 422
+Пароль из 5 символов при регистрации   HTTP 422
+Цена -10	                       HTTP 422
+Цена 10.999	                       HTTP 422
+Пустой жанр	                       HTTP 422
+Регистрация с ролью publisher	       HTTP 403
+
+
+Backend error: RuntimeError: TEST_DATABASE_URL environment variable
+In root:
+Проверь контейнер: 
+docker compose --env-file .env.docker -f docker-compose-with-init.yml ps
+
+Теперь проверим, существует ли gamestore_test: 
+docker exec gamestore_db psql -U postgres -d postgres -c "SELECT datname FROM pg_database WHERE datname = 'gamestore_test';"
+
+Создаём отдельную тестовую базу (Только если предыдущая команда не вернула gamestore_test):
+docker exec gamestore_db psql -U postgres -d postgres -c "CREATE DATABASE gamestore_test;"
+
+Затем проверим таблицы:
+docker exec gamestore_db psql -U postgres -d gamestore_test -c "\dt"
+
+[
+Если таблиц ещё нет, инициализируем их существующим SQL-файлом:
+docker exec gamestore_db psql -U postgres -d gamestore_test -f /docker-entrypoint-initdb.d/init.sql
+Это создаст схему именно в gamestore_test, не затрагивая gamestore.
+]
+
+cd backend
+
+Установи переменную окружения для текущего PowerShell
+(password is my POSTGRES_PASSSWORD from .env.docker):
+$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:password@localhost:5433/gamestore_test"
+
+.\.venv\Scripts\python.exe -m pytest
+
+
+Edit backend/tests/conftest.py, .github/workflows/ci.yml
+if tests pass, but have warnings:
+[InsecureKeyLengthWarning:
+The HMAC key is 25 bytes long,
+which is below the minimum recommended length of 32 bytes]
+
+
+2.
+
+
+

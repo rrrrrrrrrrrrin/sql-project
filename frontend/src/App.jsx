@@ -166,6 +166,46 @@ function App() {
         // Prevent the browser from reloading the page when the form is submitted (default behavior)
         event.preventDefault();  
 
+        // Prepare and validate the authentication form data
+        const username = authForm.username.trim();
+        const email = authForm.email.trim();
+        const password = authForm.password;
+
+        // Username validation
+        if (!username || username.length > 32) {
+            setAuthError("Username must contain 1–32 characters.");
+            return;
+        }
+
+        // Email and password validation during registration
+        if (authMode === "register") {
+
+            if (!email || email.length > 254) {
+                setAuthError("Email must contain no more than 254 characters.");
+                return;
+            }
+
+            // Basic email format check
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailPattern.test(email)) {
+                setAuthError("Please enter a valid email address.");
+                return;
+            }
+
+            if (password.length < 8 || password.length > 128) {
+                setAuthError("Password must contain 8–128 characters.");
+                return;
+            }
+
+        } else {
+            // Login allows previously created passwords shorter than 8 characters
+            if (!password || password.length > 128) {
+                setAuthError("Password must contain 1–128 characters.");
+                return;
+            }
+        }
+
         // Set loading and clear previous messages
         setAuthLoading(true);
         setAuthError("");
@@ -187,9 +227,9 @@ function App() {
                     },
                     // JSON.stringify() converts a JavaScript object into a JSON string
                     body: JSON.stringify({
-                        username: authForm.username,
-                        email: authForm.email,
-                        password: authForm.password
+                        username: username,
+                        email: email,
+                        password: password
                     })
                 });
 
@@ -220,8 +260,8 @@ function App() {
                 const formData = new URLSearchParams();
 
                 // Add the username and password to the form data
-                formData.append("username", authForm.username);
-                formData.append("password", authForm.password);
+                formData.append("username", username);
+                formData.append("password", password);
 
                 // Send the login HTTP request to the backend
                 response = await fetch("/api/login", {
@@ -307,6 +347,45 @@ function App() {
     async function handlePublishSubmit(event) {
         event.preventDefault();  // prevent the default form submission behavior (page reload)
 
+
+        // Prepare and validate game data
+        const title = gameForm.title.trim();
+        const genre = gameForm.genre.trim();
+        const priceText = gameForm.price.trim();
+
+        if (!title || title.length > 100) {
+            setPublishError("Game title must contain 1–100 characters.");
+            return;
+        }
+
+        if (!genre || genre.length > 50) {
+            setPublishError("Genre must contain 1–50 characters.");
+            return;
+        }
+
+        if (!gameForm.release_date) {
+            setPublishError("Please select a release date.");
+            return;
+        }
+
+        // Price must be non-negative and contain at most two decimal places
+        if (!/^\d+(\.\d{1,2})?$/.test(priceText)) {
+            setPublishError("Price must have no more than 2 decimal places.");
+            return;
+        }
+
+
+        const price = Number(priceText);
+
+        if (
+            !Number.isFinite(price) ||
+            price < 0 ||
+            price > 99999999.99
+        ) {
+            setPublishError("Price must be between 0 and 99999999.99.");
+            return;
+        }
+
         // Prepare the loading and message states
         setPublishLoading(true);
         setPublishError("");
@@ -328,10 +407,10 @@ function App() {
                     Authorization: `Bearer ${token}`  
                 },
                 body: JSON.stringify({
-                    title: gameForm.title,
+                    title: title,
                     release_date: gameForm.release_date,
-                    genre: gameForm.genre,
-                    price: Number(gameForm.price)
+                    genre: genre,
+                    price: price
                 })
             });
 
@@ -458,6 +537,7 @@ function App() {
                                     name="username"
                                     value={authForm.username}
                                     onChange={handleAuthChange}
+                                    maxLength={32}
                                     required
                                 />
                             </label>
@@ -471,6 +551,7 @@ function App() {
                                         name="email"
                                         value={authForm.email}
                                         onChange={handleAuthChange}
+                                        maxLength={254}
                                         required
                                     />
                                 </label>
@@ -484,6 +565,8 @@ function App() {
                                     name="password"
                                     value={authForm.password}
                                     onChange={handleAuthChange}
+                                    minLength={authMode === "register" ? 8 : 1}
+                                    maxLength={128}
                                     required
                                 />
                             </label>
@@ -551,6 +634,7 @@ function App() {
                                     name="title"
                                     value={gameForm.title}
                                     onChange={handleGameChange}
+                                    minLength={1}
                                     maxLength="100"
                                     required
                                 />
@@ -574,6 +658,7 @@ function App() {
                                     name="genre"
                                     value={gameForm.genre}
                                     onChange={handleGameChange}
+                                    minLength={1}
                                     maxLength="50"
                                     required
                                 />
@@ -587,6 +672,7 @@ function App() {
                                     value={gameForm.price}
                                     onChange={handleGameChange}
                                     min="0"
+                                    max={99999999.99}
                                     step="0.01"
                                     required
                                 />

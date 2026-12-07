@@ -4,7 +4,12 @@ from decimal import Decimal
 
 from dotenv import load_dotenv  # reads settings from .env file
 from datetime import date, datetime, timedelta, timezone  # timedelta represents a time duration
-from pydantic import BaseModel  # Creates Pydantic models for validating incoming data from the frontend
+
+# Creates Pydantic models for validating incoming data from the frontend
+# EmailStr validates email addresses, 
+# Field allows to specify additional validation rules for fields,
+# and field_validator allows to create custom validation logic for fields
+from pydantic import BaseModel, EmailStr, Field, field_validator  
 
 # FastAPI creates web API, HTTPException returns HTTP errors,
 # Body reads JSON data from the request body (an HTTP request),
@@ -52,22 +57,52 @@ app = FastAPI(title="GameStore API", version="0.1.0")
 #
 # This describes the data the frontend must send when publishing a game
 class GameCreate(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=100)
     release_date: date
-    genre: str
-    price: Decimal
+    genre: str = Field(min_length=1, max_length=50)
+    price: Decimal = Field(
+        ge=Decimal("0"),
+        le=Decimal("99999999.99"),
+        max_digits=10,
+        decimal_places=2
+    )
+
+    # Remove unnecessary spaces before validating title and genre
+    @field_validator("title", "genre", mode="before")
+    @classmethod
+    def strip_game_text(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
 
 # Registration model
 class RegisterRequest(BaseModel):
-    username: str
-    email: str
-    password: str
-    role: str = "user"
+    username: str = Field(min_length=1, max_length=32)
+    email: EmailStr = Field(max_length=254)
+    password: str = Field(min_length=8, max_length=128)
+    role: str = Field(default="user", max_length=10)
+
+    # Remove spaces at the beginning and end of username and email
+    @field_validator("username", "email", mode="before")
+    @classmethod
+    def strip_registration_text(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+        return value
+
 
 # Login model
 class LoginRequest(BaseModel):
-    username: str
-    password: str
+    username: str = Field(min_length=1, max_length=32)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def strip_username(cls, value):
+        if isinstance(value, str):
+            return value.strip()
+        return value
 
 
 # Authentication functions
@@ -319,9 +354,17 @@ def register(data: RegisterRequest):
 # The Form(...) means that FastAPI expects form-encoded data rather than JSON
 # We use this because Swagger's OAuth2 password flow sends form data
 def login(
-    username: str = Form(...),
-    password: str = Form(...),
+    username: str = Form(..., min_length=1, max_length=32),
+    password: str = Form(..., min_length=1, max_length=128),
 ):
+    username = username.strip()
+
+    if not username:
+        raise HTTPException(
+            status_code=422,
+            detail="Username cannot be empty."
+        )
+    
     try:
         # Checking the username and password hash in the database
         with engine.connect() as connection:

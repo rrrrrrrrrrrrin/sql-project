@@ -70,7 +70,9 @@ jobs:
     # Environment variables for integration tests
     env:
       TEST_DATABASE_URL: postgresql+psycopg2://postgres:test_password@localhost:5432/gamestore_test
-      JWT_SECRET_KEY: pytest-only-secrSet
+      JWT_SECRET_KEY: pytest-only-secret-key-for-testing-purposes-only
+      # This is a placeholder for the actual secret key that would be used in production
+      # It's only for testing purposes in the CI environment
 
     steps:
       - name: Download repository
