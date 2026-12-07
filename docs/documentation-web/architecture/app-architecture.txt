@@ -1,0 +1,134 @@
+              GAMESTORE - APPLICATION ARCHITECTURE
+              ====================================
+
+
+                       +-------------+
+                       |    USER     |
+                       +-------------+
+                              |
+                              v
+                 +--------------------------+
+                 |       WEB BROWSER        |
+                 |                          |
+                 |   GameStore Interface    |
+                 +--------------------------+
+                              |
+                              v
+        +--------------------------------------------+
+        |                  FRONTEND                  |
+        |                                            |
+        |              React + Vite                  |
+        |                                            |
+        |  +--------------------------------------+  |
+        |  |             User Interface           |  |
+        |  |                                      |  |
+        |  |  - Game Catalog                      |  |
+        |  |  - Registration and Login            |  |
+        |  |  - Account Information               |  |
+        |  |  - Publisher Functions               |  |
+        |  |  - Game Publishing Form              |  |
+        |  +--------------------------------------+  |
+        |                                            |
+        |  Authentication: JWT in sessionStorage     |
+        +--------------------------------------------+
+                              |
+                              |
+                    HTTP REQUESTS / JSON
+                    GET /api/games
+                    POST /api/register
+                    POST /api/login
+                    POST /api/games
+                    Authorization: Bearer <JWT>
+                              |
+                              v
+        +--------------------------------------------+
+        |                  BACKEND                   |
+        |                                            |
+        |                Python + FastAPI            |
+        |                                            |
+        |  +--------------------------------------+  |
+        |  |             API ENDPOINTS            |  |
+        |  |                                      |  |
+        |  |  - GET  /api/games                   |  |
+        |  |  - POST /api/register                |  |
+        |  |  - POST /api/login                   |  |
+        |  |  - GET  /api/me                      |  |
+        |  |  - POST /api/games                   |  |
+        |  +--------------------------------------+  |
+        |                    |                       |
+        |                    v                       |
+        |  +--------------------------------------+  |
+        |  |          BUSINESS LOGIC              |  |
+        |  |                                      |  |
+        |  |  - Pydantic Validation               |  |
+        |  |  - JWT Authentication                |  |
+        |  |  - Role and Permission Checks        |  |
+        |  |  - Request Processing                |  |
+        |  +--------------------------------------+  |
+        |                    |                       |
+        |                    v                       |
+        |  +--------------------------------------+  |
+        |  |             SQLAlchemy Core          |  |
+        |  |                                      |  |
+        |  |  - Database Connection               |  |
+        |  |  - SQL Queries                       |  |
+        |  |  - SELECT / INSERT                   |  |
+        |  +--------------------------------------+  |
+        +--------------------------------------------+
+                              |
+                              |
+                         SQL QUERIES
+                              |
+                              v
+        +--------------------------------------------+
+        |                  DATABASE                  |
+        |                                            |
+        |                 PostgreSQL                 |
+        |                                            |
+        |  +--------------------------------------+  |
+        |  |               TABLES                 |  |
+        |  |                                      |  |
+        |  |  - accounts                          |  |
+        |  |  - games                             |  |
+        |  |  - dlcs                              |  |
+        |  |  - library                           |  |
+        |  |  - game_reviews                      |  |
+        |  |  - developers                        |  |
+        |  |  - publishers                        |  |
+        |  |  - game_developers                   |  |
+        |  |  - game_publishers                   |  |
+        |  +--------------------------------------+  |
+        +--------------------------------------------+
+                              ^
+                              |
+                       DATABASE MANAGEMENT
+                              |
+                              |
+                    +-------------------+
+                    |      pgAdmin      |
+                    |                   |
+                    | Database Admin   |
+                    | Interface         |
+                    +-------------------+
+
+
+              DATA EXCHANGE AND AUTHENTICATION
+              ================================
+
+              FRONTEND <------> BACKEND
+                  HTTP Requests / JSON
+
+              BACKEND <-------> DATABASE
+                  SQLAlchemy / SQL
+
+              FRONTEND:
+                  Stores JWT token in sessionStorage.
+
+              BACKEND:
+                  Validates JWT and checks user roles.
+
+              DATABASE:
+                  Stores application data and relationships.
+
+              pgAdmin:
+                  Provides database administration.

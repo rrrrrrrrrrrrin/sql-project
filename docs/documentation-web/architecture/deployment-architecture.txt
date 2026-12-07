@@ -2,7 +2,7 @@
               ====================================
 
 
-                       USER'S BROWSER
+                         USER BROWSER
                               |
                               |
                        http://localhost:5173
