@@ -1,0 +1,64 @@
+                  GAMESTORE - CI/CD PIPELINE
+                  ==========================
+
+                       DEVELOPER
+                           |
+                           |
+                    Changes the code
+                           |
+                           v
+                    PUSH TO GITHUB
+                           |
+                           v
+                  GITHUB ACTIONS STARTS
+                           |
+              +------------+------------+
+              |                         |
+              v                         v
+       FRONTEND CI                 BACKEND CI
+       -----------                 ----------
+       npm ci                      Install Python
+              |                    dependencies
+              v                         |
+       Run frontend tests               v
+              |                    Backend syntax check
+              v                         |
+       Vite production build            v
+       (static files)              Initialize test DB
+                                        |
+                                        v
+                                   Run backend tests
+              |                         |
+              +------------+------------+
+                           |
+                           v
+                  BOTH JOBS SUCCESSFUL?
+                           |
+                     +-----+-----+
+                     |           |
+                    NO          YES
+                     |           |
+                     v           v
+                CI FAILURE    PUSH TO MAIN?
+                                  |
+                            +-----+-----+
+                            |           |
+                           NO          YES
+                            |           |
+                            v           v
+                         FINISH    BUILD DOCKER IMAGES
+                                        |
+                               +--------+--------+
+                               |                 |
+                               v                 v
+                         FRONTEND IMAGE    BACKEND IMAGE
+                               |                 |
+                               +--------+--------+
+                                        |
+                                        v
+                              PUBLISH TO GHCR
+                              (Docker Registry)
+                                        |
+                                        v
+                               IMAGES AVAILABLE
+                                FOR DEPLOYMENT

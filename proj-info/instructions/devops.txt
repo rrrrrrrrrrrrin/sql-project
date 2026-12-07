@@ -406,4 +406,26 @@ with packages: write permission.
 Add, commit, push.
 
 
+4.2
+Create: CI/CD pipeline diagram, Deployment architecture diagram.
+
+4.3
+Add a deployment script.
+
+This script will validate the Docker Compose configuration, 
+build the images, start or update the containers, 
+and check whether the frontend's health endpoint responds.
+
+In root folder create: deploy.ps1.
+In terminal (root folder): .\deploy.ps1
+
+If PowerShell blocks the script because of the execution policy, 
+you can run it for this session only: 
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\deploy.ps1
+
+
+
+
+
 

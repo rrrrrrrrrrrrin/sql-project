@@ -1,0 +1,96 @@
+              GAMESTORE - DEPLOYMENT ARCHITECTURE
+              ====================================
+
+
+                       USER'S BROWSER
+                              |
+                              |
+                       http://localhost:5173
+                              |
+                              v
+                 +--------------------------+
+                 |                          |
+                 |    DOCKER CONTAINER      |
+                 |                          |
+                 |       FRONTEND           |
+                 |                          |
+                 |   React + Nginx          |
+                 |                          |
+                 |   Container port: 80    |
+                 +--------------------------+
+                              |
+                              |
+                     Requests starting
+                         with /api/
+                              |
+                              v
+                 +--------------------------+
+                 |                          |
+                 |    DOCKER CONTAINER      |
+                 |                          |
+                 |        BACKEND           |
+                 |                          |
+                 |   FastAPI + Uvicorn      |
+                 |                          |
+                 |   Container port: 8080  |
+                 +--------------------------+
+                              |
+                              |
+                        SQL QUERIES
+                              |
+                              v
+                 +--------------------------+
+                 |                          |
+                 |    DOCKER CONTAINER      |
+                 |                          |
+                 |      POSTGRESQL          |
+                 |                          |
+                 |   Database: gamestore    |
+                 |                          |
+                 |   Container port: 5432  |
+                 +--------------------------+
+
+
+                 DATABASE ADMINISTRATION
+                 -----------------------
+
+                       USER / ADMIN
+                            |
+                            |
+                     localhost:5050
+                            |
+                            v
+                 +--------------------------+
+                 |                          |
+                 |    DOCKER CONTAINER      |
+                 |                          |
+                 |        PGADMIN           |
+                 |                          |
+                 |   Web administration    |
+                 |                          |
+                 |   Container port: 80    |
+                 +--------------------------+
+                            |
+                            |
+                            v
+                       POSTGRESQL
+
+
+              DOCKER COMPOSE NETWORK
+              ======================
+
+              All four containers run in
+              the same Docker Compose project.
+
+              Frontend ---> Backend
+              Backend  ---> PostgreSQL
+              pgAdmin  ---> PostgreSQL
+
+
+              HOST PORTS
+              ==========
+
+              Frontend:    localhost:5173
+              Backend:     localhost:8080
+              PostgreSQL:  localhost:5433
+              pgAdmin:     localhost:5050
