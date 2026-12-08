@@ -23,6 +23,27 @@ from sqlalchemy.exc import SQLAlchemyError  # handles database errors
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
 
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy import (
+    Integer,
+    String,
+    Text,
+    Date,
+    Numeric,
+    ForeignKey,
+    CheckConstraint,
+    text
+)
+
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+    relationship
+)
+
 
 # Load database connection URL (DATABASE_URL) from .env file
 load_dotenv()

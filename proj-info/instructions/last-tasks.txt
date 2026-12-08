@@ -99,9 +99,56 @@ $env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:password@localhost:5433
 .\.venv\Scripts\python.exe -m pytest
 
 
-2. PostgreSQL:
+
+2. PostgreSQL check
+In root:
+docker exec -it gamestore_db psql -U postgres -d gamestore
+
+Обрати внимание: сейчас используем gamestore, а не gamestore_test, 
+потому что проверяем настоящую структуру приложения.
+
+
+Проверь таблицы и столбцы:
+SELECT
+    table_name,
+    column_name,
+    data_type,
+    character_maximum_length,
+    numeric_precision,
+    numeric_scale,
+    is_nullable,
+    column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+ORDER BY table_name, ordinal_position;
+
+
+Проверь связи и ограничения:
+SELECT
+    c.conrelid::regclass AS table_name,
+    c.conname AS constraint_name,
+    CASE c.contype
+        WHEN 'p' THEN 'PRIMARY KEY'
+        WHEN 'f' THEN 'FOREIGN KEY'
+        WHEN 'u' THEN 'UNIQUE'
+        WHEN 'c' THEN 'CHECK'
+    END AS constraint_type,
+    pg_get_constraintdef(c.oid) AS definition
+FROM pg_constraint c
+WHERE c.connamespace = 'public'::regnamespace
+ORDER BY table_name, constraint_type;
+
+
+Проверь индексы:
+SELECT
+    tablename,
+    indexname,
+    indexdef
+FROM pg_indexes
+WHERE schemaname = 'public'
+ORDER BY tablename, indexname;
 
 
 
-
-
+3. SQLAlchemy ORM
+Create main/models.py
