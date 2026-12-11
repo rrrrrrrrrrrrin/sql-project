@@ -29,8 +29,10 @@
 <!ELEMENT ui (#PCDATA)>
 <!ELEMENT api (#PCDATA)>
 
-<!ELEMENT tech-stack (programming-lang, dbms)>
+<!ELEMENT tech-stack (programming-lang, dbms, orm, migrations)>
 <!ELEMENT programming-lang (#PCDATA)>
 <!ELEMENT dbms (#PCDATA)>
+<!ELEMENT orm (#PCDATA)>
+<!ELEMENT migrations (#PCDATA)>
 
 <!ELEMENT testing (#PCDATA)>
