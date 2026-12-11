@@ -105,7 +105,8 @@ class Account(Base):
     phone_number: Mapped[str | None] = mapped_column(
         String(15),
         unique=True,
-        nullable=True
+        nullable=True,
+        server_default=text("NULL::character varying")
     )
 
     password_hash: Mapped[str] = mapped_column(

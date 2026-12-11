@@ -224,7 +224,7 @@ Test-Path .\alembic.ini
 Test-Path .\migrations\env.py
 
 
-Initialize Alembic:
+1) Initialize Alembic:
 .\.venv\Scripts\python.exe -m alembic init migrations
 
 Edit backend/migrations/env.py.
@@ -240,7 +240,58 @@ This executes migrations/env.py through Alembic's runtime and checks the current
 Since we haven't applied any migrations yet, it may report that there is no current revision.
 
 
+2)
+Create a separate migration database. 
+Check:
+docker exec gamestore_db psql -U postgres -d postgres -c "SELECT datname FROM pg_database WHERE datname = 'gamestore_migrations';"
 
+If the result is (0 rows), create it:
+docker exec gamestore_db psql -U postgres -d postgres -c "CREATE DATABASE gamestore_migrations;"
+
+Now check that it is empty:
+docker exec gamestore_db psql -U postgres -d gamestore_migrations -c "\dt"
+
+Expected output: Did not find any relations.
+
+Allow Alembic to use a temporary database URL:
+Edit migrations/env.py
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+->
+
+DATABASE_URL = (
+    os.getenv("ALEMBIC_DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+)
+
+This allows Alembic to use a separate connection URL 
+without changing my normal application configuration.
+
+Temporarily point Alembic to the migration database:
+(This takes my existing database connection settings and changes only the database name.)
+$env:ALEMBIC_DATABASE_URL = & .\.venv\Scripts\python.exe -c "from dotenv import dotenv_values; from sqlalchemy.engine import make_url; url = make_url(dotenv_values('.env')['DATABASE_URL']); print(url.set(database='gamestore_migrations').render_as_string(hide_password=False))"
+
+Verify the result without displaying credentials:
+.\.venv\Scripts\python.exe -c "import os; from sqlalchemy.engine import make_url; url=make_url(os.environ['ALEMBIC_DATABASE_URL']); print('Database:', url.database); print('Host:', url.host); print('Port:', url.port)"
+
+
+For the ALEMBIC_DATABASE_URL error:
+$env:ALEMBIC_DATABASE_URL = & .\.venv\Scripts\python.exe -c "from dotenv import dotenv_values; from sqlalchemy.engine import make_url; url = make_url(dotenv_values('.env')['DATABASE_URL']); print(url.set(database='gamestore_migrations').render_as_string(hide_password=False))"
+
+
+Verify the target database:
+.\.venv\Scripts\python.exe -c "import os; from sqlalchemy.engine import make_url; url=make_url(os.environ['ALEMBIC_DATABASE_URL']); print('Target database:', url.database)"
+
+Expected: Target database: gamestore_migrations
+
+Generate the initial migration:
+.\.venv\Scripts\python.exe -m alembic revision --autogenerate -m "initial schema"
+
+New generated file will be at backend/migrations/versions/.
+
+
+3) 
 
 
 

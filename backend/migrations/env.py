@@ -20,7 +20,10 @@ if str(BACKEND_DIR) not in sys.path:
 # Load database settings from backend/.env
 load_dotenv(BACKEND_DIR / ".env")
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+DATABASE_URL = (
+    os.getenv("ALEMBIC_DATABASE_URL")
+    or os.getenv("DATABASE_URL")
+)
 
 if not DATABASE_URL:
     raise RuntimeError(
