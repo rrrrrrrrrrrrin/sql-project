@@ -455,3 +455,4 @@ class Publisher(Base):
         back_populates="publishers",
         passive_deletes=True
     )
+    
