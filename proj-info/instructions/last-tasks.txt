@@ -240,8 +240,7 @@ This executes migrations/env.py through Alembic's runtime and checks the current
 Since we haven't applied any migrations yet, it may report that there is no current revision.
 
 
-2)
-Create a separate migration database. 
+2) Create a separate migration database. 
 Check:
 docker exec gamestore_db psql -U postgres -d postgres -c "SELECT datname FROM pg_database WHERE datname = 'gamestore_migrations';"
 
@@ -291,7 +290,55 @@ Generate the initial migration:
 New generated file will be at backend/migrations/versions/.
 
 
-3) 
+3) Переключаем Alembic на основную базу (в backend):
+$env:ALEMBIC_DATABASE_URL = & .\.venv\Scripts\python.exe -c "from dotenv import dotenv_values; print(dotenv_values('.env')['DATABASE_URL'])"
+
+Проверим, что выбрана именно основная база (gamestore):
+.\.venv\Scripts\python.exe -c "import os; from sqlalchemy.engine import make_url; print('Target database:', make_url(os.environ['ALEMBIC_DATABASE_URL']).database)"
+
+Сравниваем основную БД с ORM:
+.\.venv\Scripts\python.exe -c "import os; from sqlalchemy import create_engine; from alembic.migration import MigrationContext; from alembic.autogenerate import compare_metadata; from models import Base; engine=create_engine(os.environ['ALEMBIC_DATABASE_URL']); conn=engine.connect(); ctx=MigrationContext.configure(conn, opts={'compare_type': True, 'compare_server_default': True}); diffs=compare_metadata(ctx, Base.metadata); print('Schema differences:', diffs); conn.close(); engine.dispose()"
+
+Expected: Schema differences: []
+Это значит, что структура основной базы совпадает с ORM-моделями.
+
+(Если: Schema differences: [...], то найдены различия.)
+
+Зарегистрируем существующую базу в Alembic:
+.\.venv\Scripts\python.exe -m alembic stamp head
+
+Эта команда не создаёт таблицы и не удаляет данные. 
+Она только записывает текущую ревизию b128a629be18 в служебную таблицу alembic_version.
+
+Check:
+.\.venv\Scripts\python.exe -m alembic current
+.\.venv\Scripts\python.exe -m alembic check
+
+Expected: 
+Ревизия b128a629be18
+No new upgrade operations detected
+
+Alembic успешно подключён к основной базе gamestore. 
+Настройка миграций завершена. Все проверки прошли.
+
+1 Schema differences: [] — структура основной базы совпадает с ORM-моделями.
+2 alembic stamp head — Alembic зарегистрировал текущую ревизию b128a629be18 в основной базе.
+3 alembic current — подтверждает, что основная база находится на этой ревизии.
+4 alembic check — No new upgrade operations detected. Различий между моделями и БД нет.
+
+stamp head не выполняет миграцию и не пересоздаёт таблицы. 
+Он только отмечает, что существующая база соответствует указанной ревизии. 
+Данные и таблицы сохранены.
 
 
+Ситуация	                               Команда
+Создать схему в новой пустой БД	               alembic upgrade head
+Проверить текущую БД на различия               alembic check
+Посмотреть текущую ревизию	               alembic current
+Создать миграцию после изменения моделей       alembic revision --autogenerate -m "description"
+Применить новые миграции	               alembic upgrade head
+
+
+Проверь, что Alembic добавлен в backend/requirements.txt:
+Select-String -Path .\requirements.txt -Pattern "alembic"
 
