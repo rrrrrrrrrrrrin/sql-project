@@ -150,5 +150,47 @@ ORDER BY tablename, indexname;
 
 
 
-3. SQLAlchemy ORM
-Create main/models.py
+3. SQLAlchemy ORM. In backend.
+Create main/models.py. Add models.
+
+Check tables
+cd backend
+.\.venv\Scripts\python.exe -c "from models import Base, Account, Game, DLC, Library, GameReview, Developer, Publisher; from sqlalchemy.orm import configure_mappers; configure_mappers(); print(sorted(Base.metadata.tables.keys())); print('All ORM relationships configured successfully')"
+
+Edit main.py (
+update imports,
+create a session factory for SQLAlchemy ORM,
+provide a database session to FastAPI endpoints,
+edit def get_current_account(),def require_publisher(),
+rewrite some api endpoints
+).
+Add a small test to test_api.py (test_get_games_returns_list)
+
+Check python syntax: 
+.\.venv\Scripts\python.exe -m compileall -q main.py models.py
+
+For the TEST_DATABASE_URL error (conftest.py):
+$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:password@localhost:5433/gamestore_test"
+
+Then run tests:
+.\.venv\Scripts\python.exe -m pytest -v
+
+FastAPI receives HTTP request
+          |
+          v
+Depends(get_db)
+          |
+          v
+get_db() creates SessionLocal()
+          |
+          v
+Session object is assigned to db
+          |
+          v
+db.scalars(select(Game))
+          |
+          v
+PostgreSQL returns games
+
+
+4. 

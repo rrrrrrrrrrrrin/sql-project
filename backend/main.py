@@ -1,9 +1,9 @@
 # Import tools
 import os  # reads environment variables, such as database URL
 from decimal import Decimal
+from datetime import date, datetime, timedelta, timezone  # timedelta represents a time duration
 
 from dotenv import load_dotenv  # reads settings from .env file
-from datetime import date, datetime, timedelta, timezone  # timedelta represents a time duration
 
 # Creates Pydantic models for validating incoming data from the frontend
 # EmailStr validates email addresses, 
@@ -17,14 +17,13 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 # Form reads form data from the request body (an HTTP request))
 from fastapi import FastAPI, HTTPException, Body, Depends, Form
 
-from sqlalchemy import create_engine, text  # creates a connection to the database and executes SQL queries
-from sqlalchemy.exc import SQLAlchemyError  # handles database errors
+# creates a connection to the database and executes SQL queries
+# select is used to create SELECT SQL statements
+# func is used to call SQL functions, such as pgcrypto's crypt() and gen_salt()
+from sqlalchemy import create_engine, text, select , func
 
-import jwt  # Creates and verifies JSON Web Tokens (for authentication)
-from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
-
-from datetime import date
-from decimal import Decimal
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError  # handles database errors
+from sqlalchemy.orm import Session, sessionmaker  # creates a session to interact with the database
 
 from sqlalchemy import (
     Integer,
@@ -44,6 +43,11 @@ from sqlalchemy.orm import (
     relationship
 )
 
+from models import Account, Game
+
+import jwt  # Creates and verifies JSON Web Tokens (for authentication)
+from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
+
 
 # Load database connection URL (DATABASE_URL) from .env file
 load_dotenv()
@@ -53,8 +57,28 @@ DATABASE_URL = os.getenv("DATABASE_URL")  # Database connection URL for PostgreS
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is missing. Check backend/.env")
 
-# Create the database engine
+# Create the database engine 
+# Engine manages connections to PostgreSQL
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+
+# Create a session factory for SQLAlchemy ORM
+# Each session represents a unit of work with the database
+SessionLocal = sessionmaker(
+    bind=engine,
+    autoflush=False,
+    autocommit=False,
+    expire_on_commit=False
+)
+
+
+# Provide a database session to FastAPI endpoints
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 # Authentication configuration
@@ -156,7 +180,10 @@ def create_access_token(account_id: int, role: str):
 # Depends on the oauth2_scheme to extract the token from the Authorization header in frontend requests
 # This function is useful because other endpoints can now access the authenticated user's information
 # without repeating all the token verification code
-def get_current_account(token: str = Depends(oauth2_scheme)):
+def get_current_account(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
     try:
         # This verifies the JWT signature and checks its expiration
         payload = jwt.decode(
@@ -179,18 +206,8 @@ def get_current_account(token: str = Depends(oauth2_scheme)):
         )
 
     try:
-        # Checking the database
-        # After verifying the token, we retrieve the account 
-        # (we don't retrive the password hash, for security reasons)
-        with engine.connect() as connection:
-            account = connection.execute(
-                text("""
-                    SELECT account_id, username, email, role
-                    FROM accounts
-                    WHERE account_id = :account_id
-                """),
-                {"account_id": account_id},
-            ).mappings().first()
+        # Retrieve the account using SQLAlchemy ORM
+        account = db.get(Account, account_id)
 
         if account is None:
             raise HTTPException(
@@ -198,7 +215,14 @@ def get_current_account(token: str = Depends(oauth2_scheme)):
                 detail="Account not found.",
             )
 
-        return dict(account)  # Return the account information as a normal Python dictionary
+        # Return only public account information
+        # Never expose the password hash
+        return {
+            "account_id": account.account_id,
+            "username": account.username,
+            "email": account.email,
+            "role": account.role
+        }
 
     except SQLAlchemyError:
         raise HTTPException(
@@ -273,33 +297,34 @@ def get_me(account: dict = Depends(get_current_account)):
         description="Returns all games stored in the GameStore database, games table, ordered by game ID.",
         tags=["Games"],
          )
-def get_games():
+def get_games(db: Session = Depends(get_db)):
     try:
-        # Connect to PostgreSQL (closes the connection when with block finishes)
-        with engine.connect() as connection:
-            result = connection.execute(
-                # Run the SQL query to return cols from games table, sorted by game_id
-                text("""
-                    SELECT game_id, title, release_date, genre, price
-                    FROM games
-                    ORDER BY game_id
-                """)
-            )
+        # Retrieve games using SQLAlchemy ORM
+        games = db.scalars(
+            select(Game).order_by(Game.game_id)
+        ).all()
 
-            games = []
-            # Convert each database row into a Python dictionary and append it to the games list, ready for FastAPI to return as JSON
-            for row in result.mappings():
-                game = dict(row)
-                game["release_date"] = (
-                    game["release_date"].isoformat()
-                    if game["release_date"] is not None
+        # Convert ORM objects into dictionaries for JSON response
+        games_data = []
+
+        for game in games:
+            games_data.append({
+                "game_id": game.game_id,
+                "title": game.title,
+                "release_date": (
+                    game.release_date.isoformat()
+                    if game.release_date is not None
+                    else None
+                ),
+                "genre": game.genre,
+                "price": (
+                    float(game.price)
+                    if game.price is not None
                     else None
                 )
-                if isinstance(game["price"], Decimal):
-                    game["price"] = float(game["price"])
-                games.append(game)
+            })
 
-            return games  # the API returns a JSON array
+        return games_data
 
     # Handle database errors
     except SQLAlchemyError:
@@ -320,7 +345,8 @@ def get_games():
         description="Creates a new user account. New registrations cannot assign themselves the publisher role.",
         tags=["Authentication"],
         )
-def register(data: RegisterRequest):
+
+def register(data: RegisterRequest, db: Session = Depends(get_db)):
     # Checking the role: new accounts can only register as users
     if data.role != "user":
         raise HTTPException(
@@ -329,38 +355,47 @@ def register(data: RegisterRequest):
         )
 
     try:
-        # Inserting the account into the database
-        # If everything succeeds, SQLAlchemy commits the transaction automatically
-        with engine.begin() as connection:
-            result = connection.execute(
-                text("""
-                    INSERT INTO accounts (
-                        username,
-                        email,
-                        password_hash,
-                        role
-                    )
-                    VALUES (
-                        :username,
-                        :email,
-                        crypt(:password, gen_salt('bf')),
-                        'user'
-                    )
-                    RETURNING account_id, username, email, role
-                """),
-                {
-                    "username": data.username,
-                    "email": data.email,
-                    "password": data.password,
-                },
-            ).mappings().one()
+        # Create a new account using SQLAlchemy ORM
+        # PostgreSQL pgcrypto hashes the password before storing it
+        account = Account(
+            username=data.username,
+            email=str(data.email),
+            password_hash=func.crypt(
+                data.password,
+                func.gen_salt("bf")
+            ),
+            role="user"
+        )
 
-            return dict(result)  # convert the result into a Python dictionary and send it to the frontend
+        db.add(account)
+        db.commit()
 
-    except SQLAlchemyError as exc:
+        # Refresh the object to retrieve generated database values
+        db.refresh(account)
+
+        # Return account information without the password hash
+        return {
+            "account_id": account.account_id,
+            "username": account.username,
+            "email": account.email,
+            "role": account.role
+        }
+
+    except IntegrityError as exc:
+        # Roll back if username or email already exists
+        db.rollback()
+
         raise HTTPException(
             status_code=400,
             detail="Could not register. Username or email already exists.",
+        ) from exc
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Registration service is unavailable.",
         ) from exc
 
 
@@ -377,6 +412,7 @@ def register(data: RegisterRequest):
 def login(
     username: str = Form(..., min_length=1, max_length=32),
     password: str = Form(..., min_length=1, max_length=128),
+    db: Session = Depends(get_db)
 ):
     username = username.strip()
 
@@ -387,20 +423,16 @@ def login(
         )
     
     try:
-        # Checking the username and password hash in the database
-        with engine.connect() as connection:
-            account = connection.execute(
-                text("""
-                    SELECT account_id, username, email, role
-                    FROM accounts
-                    WHERE username = :username
-                    AND password_hash = crypt(:password, password_hash)
-                """),
-                {
-                    "username": username,
-                    "password": password,
-                },
-            ).mappings().first()  # retrieves the first matching account
+        # Find the account and verify its password using PostgreSQL pgcrypto
+        account = db.scalar(
+            select(Account).where(
+                Account.username == username,
+                func.crypt(
+                    password,
+                    Account.password_hash
+                ) == Account.password_hash
+            )
+        )
 
         if account is None:
             raise HTTPException(
@@ -411,8 +443,8 @@ def login(
         # If the credentials are correct,
         # creates a JWT containing the account ID, role and expiration time for the logged-in account
         token = create_access_token(
-            account["account_id"],
-            account["role"],
+            account.account_id,
+            account.role,
         )
 
         # The backend returns a JSON object
@@ -420,8 +452,8 @@ def login(
         return {
             "access_token": token,
             "token_type": "bearer",
-            "username": account["username"],
-            "role": account["role"],
+            "username": account.username,
+            "role": account.role,
         }
 
     except SQLAlchemyError:
@@ -444,35 +476,54 @@ def login(
 def publish_game(
     game: GameCreate,
     account: dict = Depends(require_publisher),
+    db: Session = Depends(get_db)
 ):
     try:
-        with engine.begin() as connection:
-            # Insert the new game
-            result = connection.execute(
-                text("""
-                    INSERT INTO games (title, release_date, genre, price)
-                    VALUES (:title, :release_date, :genre, :price)
-                    RETURNING game_id, title, release_date, genre, price
-                """),
-                {
-                    "title": game.title,
-                    "release_date": game.release_date,
-                    "genre": game.genre,
-                    "price": game.price,
-                },
-            ).mappings().one()
+        # Create a new game using SQLAlchemy ORM
+        new_game = Game(
+            title=game.title,
+            release_date=game.release_date,
+            genre=game.genre,
+            price=game.price
+        )
 
-            new_game = dict(result)
-            new_game["release_date"] = new_game["release_date"].isoformat()
-            new_game["price"] = float(new_game["price"])
+        # Add the game to the database
+        db.add(new_game)
+        db.commit()
 
-            return new_game
+        # Retrieve the generated game ID and other database values
+        db.refresh(new_game)
 
-    except SQLAlchemyError as exc:
-        # Duplicate titles and other database constraint errors
-        # are reported as a client error
+        # Return the same JSON structure expected by the frontend
+        return {
+            "game_id": new_game.game_id,
+            "title": new_game.title,
+            "release_date": (
+                new_game.release_date.isoformat()
+                if new_game.release_date is not None
+                else None
+            ),
+            "genre": new_game.genre,
+            "price": (
+                float(new_game.price)
+                if new_game.price is not None
+                else None
+            )
+        }
+
+    except IntegrityError as exc:
+        # Roll back if the game title already exists
+        db.rollback()
+
         raise HTTPException(
             status_code=400,
             detail="Could not publish game. Check the title and submitted data.",
         ) from exc
 
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Game publishing service is unavailable.",
+        ) from exc

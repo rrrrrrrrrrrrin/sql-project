@@ -54,3 +54,13 @@ def test_registration_rejects_publisher_role():
     response = client.post("/api/register", json=user_data)
 
     assert response.status_code == 403
+
+
+# Verifies that the frontend-facing API still returns a JSON array
+def test_get_games_returns_list():
+    """Verify that the games endpoint returns a list."""
+
+    response = client.get("/api/games")
+
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
