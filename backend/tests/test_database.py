@@ -140,13 +140,28 @@ def test_publisher_can_publish_game(client, db_connection):
     # Promote the test account directly in the test database.
     # Normal users cannot assign themselves the publisher role.
     with engine.begin() as connection:
-        connection.execute(
+        result = connection.execute(
             text("""
                 UPDATE accounts
                 SET role = 'publisher'
                 WHERE username = :username
+                RETURNING account_id
             """),
             {"username": username}
+        )
+
+        account_id = result.scalar_one()
+
+        # Create the publisher profile
+        connection.execute(
+            text("""
+                INSERT INTO publishers (account_id, name)
+                VALUES (:account_id, :name)
+            """),
+            {
+                "account_id": account_id,
+                "name": f"{username} Publisher"
+            }
         )
 
     # Log in after changing the role
@@ -172,6 +187,29 @@ def test_publisher_can_publish_game(client, db_connection):
     )
 
     assert response.status_code == 201
+
+    # Verify that the game is linked to its publisher
+    game_id = response.json()["game_id"]
+
+    publisher_link = db_connection.execute(
+        text("""
+            SELECT gp.publish_id
+            FROM game_publishers gp
+            JOIN publishers p ON p.publish_id = gp.publish_id
+            WHERE gp.game_id = :game_id
+              AND p.account_id = (
+                  SELECT account_id
+                  FROM accounts
+                  WHERE username = :username
+              )
+        """),
+        {
+            "game_id": game_id,
+            "username": username
+        }
+    ).scalar_one_or_none()
+
+    assert publisher_link is not None
 
     # Check that the game was actually saved in PostgreSQL
     result = db_connection.execute(

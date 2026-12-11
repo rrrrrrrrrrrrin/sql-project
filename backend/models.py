@@ -11,6 +11,7 @@ from sqlalchemy import (
     Numeric,
     ForeignKey,
     CheckConstraint,
+    UniqueConstraint,
     Index,    
     Column,
     Table,
@@ -133,6 +134,13 @@ class Account(Base):
 
     reviews: Mapped[list["GameReview"]] = relationship(
         back_populates="account",
+        passive_deletes="all"
+    )
+
+    # One account can be linked to one publisher profile
+    publisher: Mapped["Publisher | None"] = relationship(
+        back_populates="account",
+        uselist=False,
         passive_deletes="all"
     )
 
@@ -433,10 +441,28 @@ class Developer(Base):
 class Publisher(Base):
     __tablename__ = "publishers"
 
+    __table_args__ = (
+        UniqueConstraint(
+            "account_id",
+            name="uq_publishers_account_id"
+        ),
+    )
+
     publish_id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
         autoincrement=True
+    )
+
+    # Link a publisher profile to an account
+    account_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey(
+            "accounts.account_id",
+            ondelete="CASCADE",
+            name="fk_publishers_account_id_accounts"
+        ),
+        nullable=True
     )
 
     name: Mapped[str] = mapped_column(
@@ -448,6 +474,11 @@ class Publisher(Base):
     founded_date: Mapped[date | None] = mapped_column(
         Date,
         nullable=True
+    )
+
+    # Relationship with the account
+    account: Mapped["Account | None"] = relationship(
+        back_populates="publisher"
     )
 
     # A publisher can publish multiple games

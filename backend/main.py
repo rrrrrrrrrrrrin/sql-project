@@ -43,7 +43,7 @@ from sqlalchemy.orm import (
     relationship
 )
 
-from models import Account, Game
+from models import Account, Game, Publisher
 
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
@@ -466,6 +466,7 @@ def login(
 # Endpoint: publish a new game
 # Only accounts with the role of "publisher" can publish games
 # The account_id is sent in the request body along with the game data
+# The publisher is automatically linked to the game
 @app.post(
         "/api/games", 
         status_code=201,
@@ -479,6 +480,20 @@ def publish_game(
     db: Session = Depends(get_db)
 ):
     try:
+        # Find the publisher profile belonging to the authenticated account
+        publisher = db.scalar(
+            select(Publisher).where(
+                Publisher.account_id == account["account_id"]
+            )
+        )
+
+        # A publisher account must have a publisher profile
+        if publisher is None:
+            raise HTTPException(
+                status_code=409,
+                detail="Publisher profile not found. Contact an administrator."
+            )
+
         # Create a new game using SQLAlchemy ORM
         new_game = Game(
             title=game.title,
@@ -486,6 +501,9 @@ def publish_game(
             genre=game.genre,
             price=game.price
         )
+
+        # Automatically link the game to its publisher
+        new_game.publishers.append(publisher)
 
         # Add the game to the database
         db.add(new_game)

@@ -70,6 +70,7 @@ CREATE TABLE developers (
 
 CREATE TABLE publishers (
     publish_id SERIAL PRIMARY KEY,
+    account_id INT UNIQUE REFERENCES accounts(account_id) ON DELETE CASCADE,
     name VARCHAR(100) UNIQUE NOT NULL,
     founded_date DATE
 );
