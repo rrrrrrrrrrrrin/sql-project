@@ -389,3 +389,183 @@ def test_get_reviews_calculates_average_rating(client, db_connection):
     assert data["review_count"] == 2
     assert data["average_rating"] == 9.0
     assert len(data["reviews"]) == 2
+
+
+# Set the balance of a test account
+def set_test_balance(db_connection, username, balance):
+    db_connection.execute(
+        text("""
+            UPDATE accounts
+            SET balance = :balance
+            WHERE username = :username
+        """),
+        {
+            "balance": balance,
+            "username": username
+        }
+    )
+
+    db_connection.commit()
+
+
+# Wallet API tests
+
+def test_wallet_requires_authentication(client):
+    response = client.get("/api/wallet")
+
+    assert response.status_code == 401
+
+
+def test_get_wallet_balance(client, db_connection):
+    username = "wallet_user"
+
+    headers = create_test_user(client, username)
+
+    set_test_balance(db_connection, username, "100.50")
+
+    response = client.get(
+        "/api/wallet",
+        headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["balance"] == "100.50"
+    assert response.json()["currency"] == "USD"
+
+
+# Game purchase tests
+
+def test_purchase_game_successfully(client, db_connection):
+    game_id = create_test_game(db_connection)
+    username = "buyer"
+
+    headers = create_test_user(client, username)
+
+    set_test_balance(db_connection, username, "100.00")
+
+    response = client.post(
+        f"/api/library/purchase/{game_id}",
+        headers=headers
+    )
+
+    assert response.status_code == 201
+    assert response.json()["price"] == "19.99"
+    assert response.json()["remaining_balance"] == "80.01"
+
+    # Verify the game appears in the user's library
+    library_response = client.get(
+        "/api/library",
+        headers=headers
+    )
+
+    assert library_response.status_code == 200
+    assert len(library_response.json()) == 1
+    assert library_response.json()[0]["game_id"] == game_id
+
+
+def test_purchase_game_with_insufficient_balance(
+    client,
+    db_connection
+):
+    game_id = create_test_game(db_connection)
+    username = "poor_buyer"
+
+    headers = create_test_user(client, username)
+
+    set_test_balance(db_connection, username, "10.00")
+
+    response = client.post(
+        f"/api/library/purchase/{game_id}",
+        headers=headers
+    )
+
+    assert response.status_code == 409
+
+    # Verify that the balance was not changed
+    wallet_response = client.get(
+        "/api/wallet",
+        headers=headers
+    )
+
+    assert wallet_response.json()["balance"] == "10.00"
+
+    # Verify that no library entry was created
+    library_response = client.get(
+        "/api/library",
+        headers=headers
+    )
+
+    assert library_response.json() == []
+
+
+def test_user_cannot_purchase_same_game_twice(
+    client,
+    db_connection
+):
+    game_id = create_test_game(db_connection)
+    username = "duplicate_buyer"
+
+    headers = create_test_user(client, username)
+
+    set_test_balance(db_connection, username, "100.00")
+
+    first_purchase = client.post(
+        f"/api/library/purchase/{game_id}",
+        headers=headers
+    )
+
+    second_purchase = client.post(
+        f"/api/library/purchase/{game_id}",
+        headers=headers
+    )
+
+    assert first_purchase.status_code == 201
+    assert second_purchase.status_code == 409
+
+    # The game should only be charged once
+    wallet_response = client.get(
+        "/api/wallet",
+        headers=headers
+    )
+
+    assert wallet_response.json()["balance"] == "80.01"
+
+
+def test_purchase_nonexistent_game_returns_404(client):
+    headers = create_test_user(client, "unknown_game_buyer")
+
+    response = client.post(
+        "/api/library/purchase/999999",
+        headers=headers
+    )
+
+    assert response.status_code == 404
+
+
+def test_publisher_cannot_purchase_games(
+    client,
+    db_connection
+):
+    game_id = create_test_game(db_connection)
+    username = "publisher_buyer"
+
+    headers = create_test_user(client, username)
+
+    # Promote the test account directly in the test database
+    db_connection.execute(
+        text("""
+            UPDATE accounts
+            SET role = 'publisher'
+            WHERE username = :username
+        """),
+        {"username": username}
+    )
+
+    db_connection.commit()
+
+    response = client.post(
+        f"/api/library/purchase/{game_id}",
+        headers=headers
+    )
+
+    assert response.status_code == 403
