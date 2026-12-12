@@ -1,3 +1,4 @@
+/* ======================== GLOBAL STYLES ==========================*/
 /* Main container for the entire GameStore page */
 .store {
   width: 100%;
@@ -58,6 +59,8 @@
   cursor: wait;
 }
 
+
+/* ======================== GAME CATALOG ==========================*/
 /* Game catalog section */
 .catalog {
   padding-top: 28px;
@@ -83,6 +86,8 @@
   font-size: 14px;
 }
 
+
+/* ======================== GAME CARDS ==========================*/
 /* Grid layout containing all game cards */
 .game-grid {
   display: grid;
@@ -134,6 +139,20 @@
   overflow-wrap: anywhere;
 }
 
+/* Developer and publisher information */
+.game-developer,
+.game-publisher {
+  margin: 6px 0;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.game-developer strong,
+.game-publisher strong {
+  color: var(--text-h);
+}
+
 /* Game release date */
 .game-date {
   color: var(--text);
@@ -148,6 +167,8 @@
   font-weight: 700;
 }
 
+
+/* ======================== ERRORS AND MESSAGES ==========================*/
 /* Loading messages and error messages */
 .status-message,
 .error-message {
@@ -165,6 +186,9 @@
 .error-message button {
   margin-top: 16px;
 }
+
+
+/* ======================== ADJUSTMENTS ==========================*/
 /* Responsive styling for smaller screens, such as mobile phones */
 @media (max-width: 600px) {
   /* Adjusts the main container spacing on smaller screens */

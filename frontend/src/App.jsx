@@ -699,7 +699,7 @@ function App() {
             return;
         }
 
-        if (!developerName || developerName.length > 100) {
+        if (developerName.length > 100) {
             setPublishError("Developer name must contain 1–100 characters.");
             return;
         }
@@ -751,7 +751,7 @@ function App() {
                     title: title,
                     release_date: gameForm.release_date,
                     genre: genre,
-                    developer_name: developerName,
+                    developer_name: developerName || null,
                     price: price
                 })
             });
@@ -1008,15 +1008,13 @@ function App() {
                             </label>
 
                             <label>
-                                Developer name
+                                Developer name (optional)
                                 <input
                                     type="text"
                                     name="developer_name"
                                     value={gameForm.developer_name}
                                     onChange={handleGameChange}
-                                    minLength={1}
                                     maxLength="100"
-                                    required
                                 />
                             </label>
 
@@ -1101,6 +1099,21 @@ function App() {
                                     </p>
 
                                     <h3>{game.title}</h3>
+
+                                    {/* Developer and publisher information */}
+                                    <p className="game-developer">
+                                        <strong>Developer:</strong>{" "}
+                                        {game.developers?.length
+                                            ? game.developers.join(", ")
+                                            : "Unknown"}
+                                    </p>
+
+                                    <p className="game-publisher">
+                                        <strong>Publisher:</strong>{" "}
+                                        {game.publishers?.length
+                                            ? game.publishers.join(", ")
+                                            : "Unknown"}
+                                    </p>
 
                                     <p className="game-date">
                                         {game.release_date

@@ -23,7 +23,11 @@ from fastapi import FastAPI, HTTPException, Body, Depends, Form
 from sqlalchemy import create_engine, text, select , func
 
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError  # handles database errors
-from sqlalchemy.orm import Session, sessionmaker  # creates a session to interact with the database
+
+# creates a session to interact with the database
+# selectinload is used to load related objects in a single query (eager loading)
+from sqlalchemy.orm import Session, sessionmaker, selectinload 
+
 
 from sqlalchemy import (
     Integer,
@@ -105,7 +109,9 @@ class GameCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     release_date: date
     genre: str = Field(min_length=1, max_length=50)
-    developer_name: str = Field(min_length=1, max_length=100)
+
+    # The developer_name field is optional
+    developer_name: str | None = Field(min_length=1, max_length=100)
 
     price: Decimal = Field(
         ge=Decimal("0"),
@@ -115,12 +121,22 @@ class GameCreate(BaseModel):
     )
 
     # Remove unnecessary spaces before validating title and genre
-    @field_validator("title", "genre", "developer_name", mode="before")
+    @field_validator("title", "genre", mode="before")
     @classmethod
     def strip_game_text(cls, value):
         if isinstance(value, str):
             return value.strip()
         return value
+
+    # Remove unnecessary spaces from developer name
+    # An empty developer name is treated as None
+    @field_validator("developer_name", mode="before")
+    @classmethod
+    def strip_developer_name(cls, value):
+        if isinstance(value, str):
+            return value.strip() or None
+        return value
+    
 
 # Review model
 class ReviewRequest(BaseModel):
@@ -330,9 +346,15 @@ def get_me(account: dict = Depends(get_current_account)):
          )
 def get_games(db: Session = Depends(get_db)):
     try:
-        # Retrieve games using SQLAlchemy ORM
+        # Retrieve games together with their developers and publishers
+        # using SQLAlchemy ORM and eager loading (selectinload)
         games = db.scalars(
-            select(Game).order_by(Game.game_id)
+            select(Game)
+            .options(
+                selectinload(Game.developers),
+                selectinload(Game.publishers)
+            )
+            .order_by(Game.game_id)
         ).all()
 
         # Convert ORM objects into dictionaries for JSON response
@@ -342,6 +364,15 @@ def get_games(db: Session = Depends(get_db)):
             games_data.append({
                 "game_id": game.game_id,
                 "title": game.title,
+
+                # Existing games without associations will simply return empty arrays:
+                "developers": [
+                    developer.name for developer in game.developers
+                ],
+                "publishers": [
+                    publisher.name for publisher in game.publishers
+                ],
+
                 "release_date": (
                     game.release_date.isoformat()
                     if game.release_date is not None
@@ -530,19 +561,23 @@ def publish_game(
         db.flush()
 
 
-        # Find an existing developer by name
-        developer = db.scalar(
-            select(Developer).where(
-                Developer.name == game.developer_name
-            )
-        )
+        # Find or create a developer only when a name is provided
+        developer = None
 
-        # Create a developer if they do not exist yet
-        if developer is None:
-            developer = Developer(
-                name=game.developer_name
+        if game.developer_name:
+
+            developer = db.scalar(
+                select(Developer).where(
+                    Developer.name == game.developer_name
+                )
             )
-            db.add(developer)
+
+            # Create developer if they do not already exist
+            if developer is None:
+                developer = Developer(
+                    name=game.developer_name
+                )
+                db.add(developer)
 
 
         # Create a new game using SQLAlchemy ORM
@@ -556,8 +591,9 @@ def publish_game(
         # Automatically link the game to its publisher
         new_game.publishers.append(publisher)
 
-        # Automatically link the developer to the new game
-        new_game.developers.append(developer)
+        # Link developer to the new game only if the name was provided
+        if developer is not None:
+            new_game.developers.append(developer)
 
         # Add the game to the database
         db.add(new_game)
@@ -576,7 +612,11 @@ def publish_game(
                 else None
             ),
             "genre": new_game.genre,
-            "developer_name": developer.name,
+            "developer_name": (
+                developer.name
+                if developer is not None
+                else None
+            ),
             "price": (
                 float(new_game.price)
                 if new_game.price is not None

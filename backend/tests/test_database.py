@@ -175,6 +175,7 @@ def test_publisher_can_publish_game(client, db_connection):
         "title": "Integration Test Game",
         "release_date": "2026-01-15",
         "genre": "Adventure",
+        "developer_name": "Integration Test Studio",
         "price": 19.99
     }
 

@@ -44,6 +44,7 @@ VALID_GAME_DATA = {
     "title": "Example Game",
     "release_date": date(2025, 1, 1),
     "genre": "RPG",
+    "developer_name": "Example Studio",
     "price": "19.99"
 }
 
