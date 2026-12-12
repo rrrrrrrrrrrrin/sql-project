@@ -167,7 +167,8 @@ Next time:
    \c gamestore
 
   localhost:5050 -> log in (email and password from pgadmin yaml section) ->
-  -> register server: username!!! and password from another section in yaml, Host: docker compose server name (postgres) from yaml!!!
+  -> register server: username!!! and password from another section in yaml (postgres), 
+  Host: docker compose server name (i.e. postgres) from yaml!!!
 
 When making changes on code (or if there are specific errors), do the routine again,
 Ctrl + C previous sessions (or kill terminal)

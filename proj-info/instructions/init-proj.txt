@@ -21,6 +21,12 @@ If node_modules folder is deleted from frontend,
 npm install (in frontend folder) to restore it.
 
 
+localhost:5050 -> log in (email and password from pgadmin yaml section) ->
+-> register server: username!!! and password from another section in yaml (postgres), 
+Host: docker compose server name (i.e. postgres) from yaml!!!
+
+(How to create ERD in pgAdmin is in devops.txt)
+
 For the TEST_DATABASE_URL error (conftest.py):
 $env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:password@localhost:5433/gamestore_test"
 
