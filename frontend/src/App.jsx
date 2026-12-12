@@ -61,6 +61,32 @@ function App() {
     const [publishError, setPublishError] = useState("");
     const [publishMessage, setPublishMessage] = useState("");
 
+    // Reviews state
+    // Stores reviews for each game, using game_id as the key
+    const [reviews, setReviews] = useState({});
+
+    // Tracks review loading separately for each game
+    const [reviewLoading, setReviewLoading] = useState({});
+
+    // Stores review errors separately for each game
+    const [reviewErrors, setReviewErrors] = useState({});
+
+    // Stores the review form values for each game
+    const [reviewForms, setReviewForms] = useState({});
+
+    // Tracks review submission and deletion requests
+    const [reviewActionLoading, setReviewActionLoading] = useState({});
+
+    // Stores the ID of the review currently being edited
+    const [editingReviewId, setEditingReviewId] = useState(null);
+
+    // Stores the values of the edit review form
+    const [editReviewForm, setEditReviewForm] = useState({
+        rating: "10",
+        review_text: ""
+    });
+
+
     // This function handles the process of getting games from the backend
     async function loadGames() {
         // Start loading and clear any previous error message
@@ -91,12 +117,63 @@ function App() {
             // This will trigger a re-render of the component, displaying the new list of games
             setGames(data);
 
+            // Load reviews for every game in the catalog
+            data.forEach(game => {
+                loadReviews(game.game_id);
+            });
+
         // Handle errors   
         } catch (err) {
             setError(err.message || "Something went wrong.");
         // Finish loading regardless of success or failure
         } finally {
             setLoading(false);
+        }
+    }
+
+    // Load reviews for a specific game from the backend
+    async function loadReviews(gameId) {
+        setReviewLoading(previous => ({
+            ...previous,
+            [gameId]: true
+        }));
+
+        setReviewErrors(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        try {
+            // Public endpoint: no authentication required
+            const response = await fetch(
+                `/api/games/${gameId}/reviews`
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not load game reviews."
+                );
+            }
+
+            // Save review information for this game
+            setReviews(previous => ({
+                ...previous,
+                [gameId]: data
+            }));
+
+        } catch (err) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: err.message || "Could not load reviews."
+            }));
+
+        } finally {
+            setReviewLoading(previous => ({
+                ...previous,
+                [gameId]: false
+            }));
         }
     }
 

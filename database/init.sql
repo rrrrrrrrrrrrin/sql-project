@@ -59,11 +59,10 @@ CREATE TABLE game_reviews (
     account_id INT REFERENCES accounts(account_id) ON DELETE CASCADE,
     rating INT CHECK (rating >= 1 AND rating <= 10),
     review_text TEXT,
-    review_date DATE DEFAULT CURRENT_DATE NOT NULL
+    review_date DATE DEFAULT CURRENT_DATE NOT NULL,
     
     -- One account can leave only one review for each game
-    CONSTRAINT uq_game_reviews_account_game
-    UNIQUE (account_id, game_id)
+    CONSTRAINT uq_game_reviews_account_game UNIQUE (account_id, game_id)
 );
 
 CREATE TABLE developers (
