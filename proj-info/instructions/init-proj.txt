@@ -30,3 +30,14 @@ $env:ALEMBIC_DATABASE_URL = & .\.venv\Scripts\python.exe -c "from dotenv import 
 
 Rebuild frontend:
 docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d --build frontend
+
+
+Run promote_publisher.py from backend 
+(to promote a `user` to `publisher` or/and add an account to `publishers` table):
+python promote_publisher.py --username "i-am-a-publisher" --publisher-name "IAmAPublisher"
+
+Publisher name is unique. If `publisher` was firstly added to `publishers` table, don't run script.
+Register that `user` (role) and then promote their role to `publisher` via script.
+
+If a `publisher`, who hasn't been added to publishers yet, posts a game, it will add them to `publishers`.
+

@@ -511,19 +511,23 @@ def publish_game(
     db: Session = Depends(get_db)
 ):
     try:
-        # Find the publisher profile belonging to the authenticated account
+        # Find the publisher profile belonging to the authenticated account in publishers table
         publisher = db.scalar(
             select(Publisher).where(
                 Publisher.account_id == account["account_id"]
             )
         )
 
-        # A publisher account must have a publisher profile
+        # Automatically create a publisher profile in publishers table if it does not exist
         if publisher is None:
-            raise HTTPException(
-                status_code=409,
-                detail="Publisher profile not found. Contact an administrator."
+
+            publisher = Publisher(
+                name=account["username"],
+                account_id=account["account_id"]
             )
+
+        db.add(publisher)
+        db.flush()
 
 
         # Find an existing developer by name
