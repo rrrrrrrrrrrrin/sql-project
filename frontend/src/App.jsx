@@ -65,11 +65,17 @@ function App() {
     // Stores reviews for each game, using game_id as the key
     const [reviews, setReviews] = useState({});
 
+    // Tracks which games have their review sections expanded
+    const [expandedReviews, setExpandedReviews] = useState({});
+
     // Tracks review loading separately for each game
     const [reviewLoading, setReviewLoading] = useState({});
 
     // Stores review errors separately for each game
     const [reviewErrors, setReviewErrors] = useState({});
+
+    // Stores successful review submission messages
+    const [reviewMessages, setReviewMessages] = useState({});
 
     // Stores the review form values for each game
     const [reviewForms, setReviewForms] = useState({});
@@ -131,6 +137,7 @@ function App() {
         }
     }
 
+
     // Load reviews for a specific game from the backend
     async function loadReviews(gameId) {
         setReviewLoading(previous => ({
@@ -176,6 +183,256 @@ function App() {
             }));
         }
     }
+
+    // Update the review form for a specific game
+    function handleReviewChange(gameId, event) {
+        const { name, value } = event.target;
+
+        setReviewForms(previous => ({
+            ...previous,
+            [gameId]: {
+                rating: previous[gameId]?.rating ?? "10",
+                review_text: previous[gameId]?.review_text ?? "",
+                [name]: value
+            }
+        }));
+    }
+
+    // Submit a new review to the backend
+    async function handleReviewSubmit(event, gameId) {
+        event.preventDefault();
+
+        const form = reviewForms[gameId] || {
+            rating: "10",
+            review_text: ""
+        };
+
+        const rating = Number(form.rating);
+
+        // Validate the rating
+        if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: "Rating must be between 1 and 10."
+            }));
+            return;
+        }
+
+        setReviewActionLoading(previous => ({
+            ...previous,
+            [gameId]: true
+        }));
+
+        setReviewErrors(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        setReviewMessages(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        try {
+            const response = await fetch(
+                `/api/games/${gameId}/reviews`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        rating: rating,
+                        review_text: form.review_text.trim() || null
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not submit review."
+                );
+            }
+
+            // Display a success message
+            setReviewMessages(previous => ({
+                ...previous,
+                [gameId]: "Your review was successfully submitted!"
+            }));
+
+            // Clear the review form
+            setReviewForms(previous => ({
+                ...previous,
+                [gameId]: {
+                    rating: "10",
+                    review_text: ""
+                }
+            }));
+
+            // Reload reviews to display the new review and updated average
+            await loadReviews(gameId);
+
+        } catch (err) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: err.message || "Could not submit review."
+            }));
+        } finally {
+            setReviewActionLoading(previous => ({
+                ...previous,
+                [gameId]: false
+            }));
+        }
+    }
+
+    // Start editing an existing review
+    function startEditingReview(review) {
+        setEditingReviewId(review.review_id);
+
+        setEditReviewForm({
+            rating: String(review.rating ?? 10),
+            review_text: review.review_text || ""
+        });
+    }
+
+    // Update the edit review form
+    function handleEditReviewChange(event) {
+        const { name, value } = event.target;
+
+        setEditReviewForm(previous => ({
+            ...previous,
+            [name]: value
+        }));
+    }
+
+    // Submit changes to an existing review
+    async function handleEditReviewSubmit(event, gameId, reviewId) {
+        event.preventDefault();
+
+        const rating = Number(editReviewForm.rating);
+
+        if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: "Rating must be between 1 and 10."
+            }));
+            return;
+        }
+
+        setReviewActionLoading(previous => ({
+            ...previous,
+            [gameId]: true
+        }));
+
+        setReviewErrors(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        try {
+            const response = await fetch(
+                `/api/reviews/${reviewId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        rating: rating,
+                        review_text: editReviewForm.review_text.trim() || null
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Could not update review.");
+            }
+
+            setReviewMessages(previous => ({
+                ...previous,
+                [gameId]: "Review updated successfully!"
+            }));
+
+            setEditingReviewId(null);
+
+            await loadReviews(gameId);
+
+        } catch (err) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: err.message || "Could not update review."
+            }));
+        } finally {
+            setReviewActionLoading(previous => ({
+                ...previous,
+                [gameId]: false
+            }));
+        }
+    }
+
+    // Delete an existing review
+    async function handleDeleteReview(reviewId, gameId) {
+
+        // Ask for confirmation before deleting
+        if (!window.confirm("Are you sure you want to delete this review?")) {
+            return;
+        }
+
+        setReviewActionLoading(previous => ({
+            ...previous,
+            [gameId]: true
+        }));
+
+        setReviewErrors(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        try {
+            const response = await fetch(
+                `/api/reviews/${reviewId}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Could not delete review.");
+            }
+
+            setReviewMessages(previous => ({
+                ...previous,
+                [gameId]: "Review deleted successfully."
+            }));
+
+            setEditingReviewId(null);
+
+            await loadReviews(gameId);
+
+        } catch (err) {
+            setReviewErrors(previous => ({
+                ...previous,
+                [gameId]: err.message || "Could not delete review."
+            }));
+        } finally {
+            setReviewActionLoading(previous => ({
+                ...previous,
+                [gameId]: false
+            }));
+        }
+    }
+
 
     // Check whether the browser already has a valid login token
     async function restoreSession() {
@@ -840,6 +1097,300 @@ function App() {
                                                 }
                                             )}
                                     </p>
+
+                                    {/* Button for opening and closing reviews */}
+                                    <button
+                                        type="button"
+                                        className="reviews-toggle-button"
+                                        aria-expanded={Boolean(expandedReviews[game.game_id])}
+                                        aria-controls={`reviews-${game.game_id}`}
+                                        onClick={() => {
+                                            setExpandedReviews(previous => ({
+                                                ...previous,
+                                                [game.game_id]: !previous[game.game_id]
+                                            }));
+                                        }}
+                                    >
+                                        <span>Player reviews</span>
+
+                                        <span
+                                            className={`reviews-arrow ${expandedReviews[game.game_id] ? "is-open" : ""
+                                                }`}
+                                            aria-hidden="true"
+                                        >
+                                            ⌄
+                                        </span>
+                                    </button>
+
+                                    {/* Reviews section (displayed when expanded) */}
+                                    {expandedReviews[game.game_id] && (
+                                        <section
+                                            className="reviews-section"
+                                            id={`reviews-${game.game_id}`}
+                                        >
+
+                                        {reviewLoading[game.game_id] && (
+                                            <p className="status-message">
+                                                Loading reviews...
+                                            </p>
+                                        )}
+
+                                        {reviewErrors[game.game_id] && (
+                                            <p className="error-message">
+                                                {reviewErrors[game.game_id]}
+                                            </p>
+                                        )}
+
+                                        {reviewMessages[game.game_id] && (
+                                            <p className="success-message">
+                                                {reviewMessages[game.game_id]}
+                                            </p>
+                                        )}
+
+                                        {/* Average rating and review count */}
+                                        {reviews[game.game_id] && (
+                                            <>
+                                                <p className="review-summary">
+                                                    Average rating:{" "}
+                                                    <strong>
+                                                        {reviews[game.game_id].average_rating == null
+                                                            ? "No ratings yet"
+                                                            : `${Number(
+                                                                reviews[game.game_id].average_rating
+                                                            ).toFixed(1)} / 10`}
+                                                    </strong>
+                                                </p>
+
+                                                <p className="review-count">
+                                                    {reviews[game.game_id].review_count} reviews
+                                                </p>
+
+                                                {/* Display existing reviews */}
+                                                {reviews[game.game_id].reviews.length === 0 ? (
+                                                    <p>No reviews yet.</p>
+                                                ) : (
+                                                        <div className="review-list">
+                                                            {reviews[game.game_id].reviews.map(review => {
+
+                                                                const isOwnReview =
+                                                                    account &&
+                                                                    account.role === "user" &&
+                                                                    review.username === account.username;
+
+                                                                const isEditing =
+                                                                    editingReviewId === review.review_id;
+
+                                                                return (
+                                                                    <article
+                                                                        className="review-item"
+                                                                        key={review.review_id}
+                                                                    >
+                                                                        {isEditing ? (
+
+                                                                            /* Edit review form */
+                                                                            <form
+                                                                                className="review-form"
+                                                                                onSubmit={event =>
+                                                                                    handleEditReviewSubmit(
+                                                                                        event,
+                                                                                        game.game_id,
+                                                                                        review.review_id
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                <h5>Edit your review</h5>
+
+                                                                                <label>
+                                                                                    Rating
+
+                                                                                    <select
+                                                                                        name="rating"
+                                                                                        value={editReviewForm.rating}
+                                                                                        onChange={handleEditReviewChange}
+                                                                                    >
+                                                                                        {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(rating => (
+                                                                                            <option key={rating} value={rating}>
+                                                                                                {rating} / 10
+                                                                                            </option>
+                                                                                        ))}
+                                                                                    </select>
+                                                                                </label>
+
+                                                                                <label>
+                                                                                    Your review
+
+                                                                                    <textarea
+                                                                                        name="review_text"
+                                                                                        value={editReviewForm.review_text}
+                                                                                        onChange={handleEditReviewChange}
+                                                                                        maxLength={5000}
+                                                                                    />
+                                                                                </label>
+
+                                                                                <div className="review-actions">
+
+                                                                                    <button
+                                                                                        type="submit"
+                                                                                        disabled={reviewActionLoading[game.game_id]}
+                                                                                    >
+                                                                                        Save changes
+                                                                                    </button>
+
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        className="review-cancel-button"
+                                                                                        onClick={() => setEditingReviewId(null)}
+                                                                                    >
+                                                                                        Cancel
+                                                                                    </button>
+
+                                                                                </div>
+                                                                            </form>
+
+                                                                        ) : (
+
+                                                                            <>
+                                                                                <p>
+                                                                                    <strong>{review.username || "Former user"}</strong>
+                                                                                    {" · "}
+                                                                                    <strong>{review.rating}/10</strong>
+                                                                                </p>
+
+                                                                                <p>
+                                                                                    {review.review_text || "No written comment."}
+                                                                                </p>
+
+                                                                                <p className="review-date">
+                                                                                    {review.review_date}
+                                                                                </p>
+
+                                                                                {/* Only the author can manage their review */}
+                                                                                {isOwnReview && (
+                                                                                    <div className="review-actions">
+
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            onClick={() => startEditingReview(review)}
+                                                                                            disabled={reviewActionLoading[game.game_id]}
+                                                                                        >
+                                                                                            Edit
+                                                                                        </button>
+
+                                                                                        <button
+                                                                                            type="button"
+                                                                                            className="review-delete-button"
+                                                                                            onClick={() =>
+                                                                                                handleDeleteReview(
+                                                                                                    review.review_id,
+                                                                                                    game.game_id
+                                                                                                )
+                                                                                            }
+                                                                                            disabled={reviewActionLoading[game.game_id]}
+                                                                                        >
+                                                                                            Delete
+                                                                                        </button>
+
+                                                                                    </div>
+                                                                                )}
+                                                                            </>
+
+                                                                        )}
+                                                                    </article>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                )}
+                                            </>
+                                        )}
+
+                                        {/* Review form for authenticated users */}
+                                        {!account ? (
+                                            <p className="review-hint">
+                                                Log in to write a review.
+                                            </p>
+                                        ) : account.role === "publisher" ? (
+                                            <p className="review-hint">
+                                                Publishers cannot leave game reviews.
+                                            </p>
+                                        ) : (
+                                            reviews[game.game_id] &&
+                                            !reviews[game.game_id].reviews.some(
+                                                review => review.username === account.username
+                                            ) && (
+                                                <form
+                                                    className="review-form"
+                                                    onSubmit={event =>
+                                                        handleReviewSubmit(event, game.game_id)
+                                                    }
+                                                >
+                                                    <h5>Write a review</h5>
+
+                                                    <label>
+                                                        Rating
+
+                                                        <select
+                                                            name="rating"
+                                                            value={
+                                                                reviewForms[game.game_id]?.rating ?? "10"
+                                                            }
+                                                            onChange={event =>
+                                                                handleReviewChange(game.game_id, event)
+                                                            }
+                                                        >
+                                                            {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(rating => (
+                                                                <option key={rating} value={rating}>
+                                                                    {rating} / 10
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </label>
+
+                                                    <label>
+                                                        Your review
+
+                                                        <textarea
+                                                            name="review_text"
+                                                            value={
+                                                                reviewForms[game.game_id]?.review_text ?? ""
+                                                            }
+                                                            onChange={event =>
+                                                                handleReviewChange(game.game_id, event)
+                                                            }
+                                                            maxLength={5000}
+                                                            placeholder="Share your thoughts about this game..."
+                                                        />
+                                                    </label>
+
+                                                    {reviewMessages[game.game_id] && (
+                                                        <p className="success-message">
+                                                            {reviewMessages[game.game_id]}
+                                                        </p>
+                                                    )}
+
+                                                    <button
+                                                        type="submit"
+                                                        disabled={reviewActionLoading[game.game_id]}
+                                                    >
+                                                        {reviewActionLoading[game.game_id]
+                                                            ? "Submitting..."
+                                                            : "Submit review"}
+                                                    </button>
+                                                </form>
+                                            )
+                                        )}
+
+                                        {/* Message displayed when the user has already reviewed the game */}
+                                        {account &&
+                                            reviews[game.game_id]?.reviews.some(
+                                                review => review.username === account.username
+                                            ) && (
+                                                <p className="review-hint">
+                                                    You have already reviewed this game.
+                                                </p>
+                                            )}
+
+                                        </section>
+                                    )}
                                 </div>
                             </article>
                         ))}

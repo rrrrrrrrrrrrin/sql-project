@@ -281,3 +281,198 @@
 .section-panel h2 {
   margin-top: 0;
 }
+
+
+/* ====================== REVIEWS ===========================*/
+/* Reviews section inside each game card */
+.reviews-section {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Reviews heading */
+.reviews-section h4 {
+  margin: 0 0 14px;
+  font-size: 17px;
+  color: var(--text-h);
+}
+
+/* Average rating */
+.review-summary {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+/* Number of reviews */
+.review-count,
+.review-date,
+.review-hint {
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* List of reviews */
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+/* Individual review */
+.review-item {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Review paragraphs */
+.review-item p {
+  margin: 0 0 8px;
+}
+
+/* Review date */
+.review-item .review-date {
+  margin-bottom: 0;
+  font-size: 12px;
+}
+
+/* Review form */
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* Review form heading */
+.review-form h5 {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Review form labels */
+.review-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+}
+
+/* Review form inputs */
+.review-form select,
+.review-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+}
+
+/* Review text area */
+.review-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Submit review button */
+.review-form button {
+  align-self: flex-start;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+/* Disabled review button */
+.review-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Review action buttons */
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Edit and save buttons */
+.review-actions button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+/* Delete button */
+.review-actions .review-delete-button {
+  background: #b83232;
+}
+
+/* Cancel button */
+.review-actions .review-cancel-button {
+  background: #687386;
+}
+
+/* Disabled action buttons */
+.review-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Expandable reviews button */
+.reviews-toggle-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: var(--accent-bg);
+  color: var(--text-h);
+
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.reviews-toggle-button:hover {
+  border-color: var(--accent);
+}
+
+/* Arrow animation */
+.reviews-arrow {
+  display: inline-block;
+  font-size: 22px;
+  transition: transform 0.2s ease;
+}
+
+/* Rotate arrow when reviews are open */
+.reviews-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+/* Reviews content */
+.reviews-section {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}

@@ -667,6 +667,13 @@ def create_game_review(
                 detail="Game not found.",
             )
 
+        # Only regular users can create reviews
+        if account["role"] != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="Publishers cannot leave game reviews.",
+            )
+
         # Check whether this account has already reviewed the game
         existing_review = db.scalar(
             select(GameReview).where(
@@ -733,6 +740,13 @@ def update_game_review(
     db: Session = Depends(get_db)
 ):
     try:
+        # Only regular users can update reviews
+        if account["role"] != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="Publishers cannot modify game reviews.",
+            )
+
         # Find the review by its ID
         review = db.get(GameReview, review_id)
 
@@ -786,6 +800,13 @@ def delete_game_review(
     db: Session = Depends(get_db)
 ):
     try:
+        # Only regular users can delete reviews
+        if account["role"] != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="Publishers cannot modify game reviews.",
+            )
+
         # Find the review by its ID
         review = db.get(GameReview, review_id)
 
