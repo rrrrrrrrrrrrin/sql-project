@@ -33,6 +33,23 @@ function App() {
     // This variable stores information about the currently logged-in account
     const [account, setAccount] = useState(null);
 
+
+    // Wallet state
+    const [walletBalance, setWalletBalance] = useState(null);
+    const [walletLoading, setWalletLoading] = useState(false);
+    const [walletError, setWalletError] = useState("");
+
+    // Personal library state
+    const [library, setLibrary] = useState([]);
+    const [libraryLoading, setLibraryLoading] = useState(false);
+    const [libraryError, setLibraryError] = useState("");
+
+    // Purchase state
+    const [purchaseLoading, setPurchaseLoading] = useState({});
+    const [purchaseErrors, setPurchaseErrors] = useState({});
+    const [purchaseMessages, setPurchaseMessages] = useState({});
+
+    
     // Login and registration form
     // authMode determines whether the user is currently using the login form or registration form
     const [authMode, setAuthMode] = useState("login");
@@ -48,6 +65,7 @@ function App() {
     const [authError, setAuthError] = useState("");  // error message to display if login or registration fails (in backend)
     const [authMessage, setAuthMessage] = useState("");  // success message to display if login or registration succeeds (in backend)
 
+
     // Publishing form
     // This state stores the information a publisher enters when creating a new game
     const [gameForm, setGameForm] = useState({
@@ -61,6 +79,7 @@ function App() {
     const [publishLoading, setPublishLoading] = useState(false);
     const [publishError, setPublishError] = useState("");
     const [publishMessage, setPublishMessage] = useState("");
+
 
     // Reviews state
     // Stores reviews for each game, using game_id as the key
@@ -184,6 +203,140 @@ function App() {
             }));
         }
     }
+
+    // Load the current user's wallet balance
+    async function loadWallet(authToken = token) {
+        setWalletLoading(true);
+        setWalletError("");
+
+        try {
+            const response = await fetch("/api/wallet", {
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not load wallet balance."
+                );
+            }
+
+            setWalletBalance(data.balance);
+
+        } catch (err) {
+            setWalletError(err.message || "Could not load wallet balance.");
+        } finally {
+            setWalletLoading(false);
+        }
+    }
+
+    // Load the current user's game library
+    async function loadLibrary(authToken = token) {
+        setLibraryLoading(true);
+        setLibraryError("");
+
+        try {
+            const response = await fetch("/api/library", {
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not load your library."
+                );
+            }
+
+            setLibrary(data);
+
+        } catch (err) {
+            setLibraryError(err.message || "Could not load your library.");
+        } finally {
+            setLibraryLoading(false);
+        }
+    }
+
+    // Purchase a game using the current user's wallet balance
+    async function handlePurchase(gameId) {
+        const game = games.find(item => item.game_id === gameId);
+
+        if (!game) {
+            return;
+        }
+
+        // Ask the user to confirm the purchase
+        const confirmed = window.confirm(
+            `Purchase "${game.title}" for $${Number(game.price).toFixed(2)}?`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        setPurchaseLoading(previous => ({
+            ...previous,
+            [gameId]: true
+        }));
+
+        setPurchaseErrors(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        setPurchaseMessages(previous => ({
+            ...previous,
+            [gameId]: ""
+        }));
+
+        try {
+            const response = await fetch(
+                `/api/library/purchase/${gameId}`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not purchase this game."
+                );
+            }
+
+            setPurchaseMessages(previous => ({
+                ...previous,
+                [gameId]: "Game purchased successfully!"
+            }));
+
+            // Refresh wallet and library after successful purchase
+            await Promise.all([
+                loadWallet(token),
+                loadLibrary(token)
+            ]);
+
+        } catch (err) {
+            setPurchaseErrors(previous => ({
+                ...previous,
+                [gameId]: err.message || "Purchase failed."
+            }));
+        } finally {
+            setPurchaseLoading(previous => ({
+                ...previous,
+                [gameId]: false
+            }));
+        }
+    }
+
 
     // Update the review form for a specific game
     function handleReviewChange(gameId, event) {
@@ -472,6 +625,14 @@ function App() {
             setToken(savedToken);  // restores the login token
             setAccount(data);  // restores account information (username and role)
 
+            // Load wallet and library for regular users
+            if (data.role === "user") {
+                await Promise.all([
+                    loadWallet(savedToken),
+                    loadLibrary(savedToken)
+                ]);
+            }
+
         // Token is invalid or expired, or backend cannot be reached
         } catch (err) {
             sessionStorage.removeItem("access_token");
@@ -624,6 +785,14 @@ function App() {
                     role: data.role
                 });
 
+                // Load wallet and library after login
+                if (data.role === "user") {
+                    await Promise.all([
+                        loadWallet(data.access_token),
+                        loadLibrary(data.access_token)
+                    ]);
+                }
+
                 // Clear the login form after successful login
                 setAuthForm({
                     username: "",
@@ -650,6 +819,17 @@ function App() {
 
         setToken("");  // clear the React token state
         setAccount(null);  // remove the account information from React state
+
+
+        // Clear wallet and library information
+        // This prevents information from the previous account remaining visible after logout
+        setWalletBalance(null);
+        setLibrary([]);
+        setWalletError("");
+        setLibraryError("");
+        setPurchaseErrors({});
+        setPurchaseMessages({});
+
 
         setAuthMode("login");  // return to login mode
 
