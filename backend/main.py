@@ -111,7 +111,7 @@ class GameCreate(BaseModel):
     genre: str = Field(min_length=1, max_length=50)
 
     # The developer_name field is optional
-    developer_name: str | None = Field(min_length=1, max_length=100)
+    developer_name: str | None = Field(default=None, min_length=1, max_length=100)
 
     price: Decimal = Field(
         ge=Decimal("0"),
@@ -449,8 +449,181 @@ def get_my_library(
     except SQLAlchemyError:
         raise HTTPException(
             status_code=503,
-            detail="Could not retrieve your game library.",
+            detail="Could not retrieve the game library.",
         )
+
+
+# Endpoint: get the current user's wallet balance
+@app.get(
+    "/api/wallet",
+    summary="Get wallet balance",
+    description="Returns the balance of the authenticated account.",
+    tags=["Library"],
+)
+def get_wallet_balance(
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Retrieve the current account
+        current_account = db.get(
+            Account,
+            account["account_id"]
+        )
+
+        if current_account is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Account not found."
+            )
+
+        # Treat NULL balance as zero
+        balance = current_account.balance or Decimal("0.00")
+
+        return {
+            "account_id": current_account.account_id,
+            "username": current_account.username,
+            "balance": f"{balance:.2f}",
+            "currency": "USD"
+        }
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not retrieve wallet balance."
+        )
+
+
+# Endpoint: purchase a game using the account balance
+# Only regular users can purchase games
+@app.post(
+    "/api/library/purchase/{game_id}",
+    status_code=201,
+    summary="Purchase a game",
+    description="Purchases a game using the authenticated user's wallet balance.",
+    tags=["Library"],
+)
+def purchase_game(
+    game_id: int,
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Retrieve and lock the account row
+        # This prevents simultaneous purchases from spending the same balance
+        # All purchases happen sequentially, one after another, for the same account
+        buyer = db.scalar(
+            select(Account)
+            .where(Account.account_id == account["account_id"])
+            .with_for_update()
+        )
+
+        if buyer is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Account not found."
+            )
+
+        # Only regular users can purchase games
+        if buyer.role != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="Only regular users can purchase games."
+            )
+
+        # Check whether the game exists
+        game = db.get(Game, game_id)
+
+        if game is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Game not found."
+            )
+
+        # A game must have a price to be purchased
+        if game.price is None:
+            raise HTTPException(
+                status_code=400,
+                detail="This game does not have a purchase price."
+            )
+
+        price = game.price
+
+        # Check whether the user already owns this game
+        existing_entry = db.scalar(
+            select(Library).where(
+                Library.account_id == buyer.account_id,
+                Library.game_id == game_id,
+                Library.dlc_id.is_(None)
+            )
+        )
+
+        if existing_entry is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="You already own this game."
+            )
+
+        # Retrieve current balance
+        balance = buyer.balance or Decimal("0.00")
+
+        # Check whether the user can afford the game
+        if balance < price:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"Insufficient balance. "
+                    f"Your balance is ${balance:.2f}, "
+                    f"this game costs ${price:.2f}."
+                )
+            )
+
+        # Deduct the purchase price
+        buyer.balance = balance - price
+
+        # Add the game to the user's library
+        new_entry = Library(
+            account_id=buyer.account_id,
+            game_id=game_id,
+            playtime_hours=0
+        )
+
+        db.add(new_entry)
+
+        # Save both changes in one transaction
+        db.commit()
+
+        # Retrieve generated database values
+        db.refresh(new_entry)
+        db.refresh(buyer)
+
+        return {
+            "message": "Game purchased successfully!",
+            "library_id": new_entry.library_id,
+            "game_id": game.game_id,
+            "title": game.title,
+            "price": f"{price:.2f}",
+            "purchase_date": new_entry.purchase_date.isoformat(),
+            "playtime_hours": new_entry.playtime_hours,
+            "remaining_balance": f"{buyer.balance:.2f}"
+        }
+
+    except IntegrityError as exc:
+        # Handle duplicate purchases or database constraint violations
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="Could not complete purchase. You may already own this game."
+        ) from exc
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Purchase service is unavailable."
+        ) from exc
 
 
 # This is where a new user creates an account
