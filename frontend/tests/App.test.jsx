@@ -202,6 +202,11 @@ describe("Publisher functionality", () => {
             if (url === "/api/me") {
                 return jsonResponse({ username: "game_publisher", role: "publisher" });
             }
+
+            if (url === "/api/publisher/games") {
+                return jsonResponse([]);
+            }
+
             throw new Error(`Unexpected request: ${url}`);
         });
 
@@ -245,12 +250,21 @@ describe("Publisher functionality", () => {
             genre: "Adventure",
             price: 24.99
         };
+        
         let catalogRequestCount = 0;
 
         sessionStorage.setItem("access_token", token);
         fetch.mockImplementation(async (url, options = {}) => {
             if (url === "/api/me") {
                 return jsonResponse({ username: "game_publisher", role: "publisher" });
+            }
+
+            if (url === "/api/publisher/games") {
+                publisherGamesRequestCount++;
+
+                return jsonResponse(
+                    publisherGamesRequestCount === 1 ? [] : [newGame]
+                );
             }
 
             if (url === "/api/games" && options.method === "POST") {
@@ -269,11 +283,25 @@ describe("Publisher functionality", () => {
 
         const titleInput = await screen.findByLabelText("Game title");
         await user.type(titleInput, newGame.title);
-        fireEvent.change(screen.getByLabelText("Release date"), {
-            target: { value: newGame.release_date }
-        });
+
+        // Find the Publish a game section first
+        const gameSection = screen
+            .getByRole("heading", { name: "Publish a game" })
+            .closest("section");
+
+        // Find the release date input only inside that section
+        fireEvent.change(
+            within(gameSection).getByLabelText("Release date"),
+            {
+                target: { value: newGame.release_date }
+            }
+        );
+
         await user.type(screen.getByLabelText("Genre"), newGame.genre);
-        await user.type(screen.getByLabelText("Price (USD)"), String(newGame.price));
+        await user.type(
+            within(gameSection).getByLabelText("Price (USD)"),
+            String(newGame.price)
+        );
 
         const publishForm = titleInput.closest("form");
         await user.click(
@@ -312,6 +340,7 @@ describe("Publisher functionality", () => {
             if (url === "/api/me") {
                 return jsonResponse({ username: "regular_player", role: "user" });
             }
+
             throw new Error(`Unexpected request: ${url}`);
         });
 
