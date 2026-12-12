@@ -296,6 +296,7 @@ describe("Publisher functionality", () => {
             title: newGame.title,
             release_date: newGame.release_date,
             genre: newGame.genre,
+            developer_name: null,
             price: newGame.price
         });
         expect(catalogRequestCount).toBe(2);
