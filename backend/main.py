@@ -970,6 +970,24 @@ def create_game_review(
                 detail="Publishers cannot leave game reviews.",
             )
 
+        # Check whether the user owns this game
+        owned_game = db.scalar(
+            select(Library).where(
+                Library.account_id == account["account_id"],
+                Library.game_id == game_id,
+                Library.dlc_id.is_(None)
+            )
+        )
+
+        # Review form is hidden in frontend for users who don't own the game.
+        # If someone bypasses frontend and uses DevTools
+        # to send a request directly, server will return HTTP 403
+        if owned_game is None:
+            raise HTTPException(
+                status_code=403,
+                detail="You must own this game to leave a review."
+            )
+
         # Check whether this account has already reviewed the game
         existing_review = db.scalar(
             select(GameReview).where(

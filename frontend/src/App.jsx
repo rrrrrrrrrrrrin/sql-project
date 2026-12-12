@@ -1613,7 +1613,7 @@ function App() {
                                             </>
                                         )}
 
-                                        {/* Review form for authenticated users */}
+                                        {/* Review form only for regular users who own the game */}
                                         {!account ? (
                                             <p className="review-hint">
                                                 Log in to write a review.
@@ -1621,6 +1621,12 @@ function App() {
                                         ) : account.role === "publisher" ? (
                                             <p className="review-hint">
                                                 Publishers cannot leave game reviews.
+                                            </p>
+                                        ) : !library.some(
+                                            item => item.game_id === game.game_id
+                                        ) ? (
+                                            <p className="review-hint">
+                                                Purchase this game to leave a review.
                                             </p>
                                         ) : (
                                             reviews[game.game_id] &&
