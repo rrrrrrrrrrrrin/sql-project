@@ -1008,6 +1008,64 @@ function App() {
                 )}
             </header>
 
+            {/* Display wallet balance only for regular users (not publishers) */}
+            {account?.role === "user" && (
+                <div className="wallet-balance">
+                    <h3>Wallet</h3>
+
+                    {walletLoading ? (
+                        <p>Loading balance...</p>
+                    ) : walletError ? (
+                        <p className="error">{walletError}</p>
+                    ) : (
+                        <p>
+                            Balance:{" "}
+                            {walletBalance !== null
+                                ? `$${Number(walletBalance).toFixed(2)}`
+                                : "—"}
+                        </p>
+                    )}
+                </div>
+            )}
+
+            {/* My Library section: only displayed for regular users */}
+            {account?.role === "user" && (
+                <section className="library-section">
+                    <h2>My Library</h2>
+
+                    {libraryLoading ? (
+                        <p>Loading your library...</p>
+                    ) : libraryError ? (
+                        <p className="error">{libraryError}</p>
+                    ) : library.length === 0 ? (
+                        <p>You haven't purchased any games yet.</p>
+                    ) : (
+                        <div className="library-grid">
+                            {library.map((item) => (
+                                <article className="library-card" key={item.game_id}>
+                                    <h3>{item.title}</h3>
+
+                                    <p>Genre: {item.genre || "Unknown"}</p>
+
+                                    <p>
+                                        Purchased:{" "}
+                                        {item.purchase_date
+                                            ? new Date(
+                                                `${item.purchase_date}T00:00:00`
+                                            ).toLocaleDateString()
+                                            : "Unknown"}
+                                    </p>
+
+                                    <p>
+                                        Playtime: {item.playtime_hours ?? 0} hours
+                                    </p>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
+
             {/* Catalog section with the list of games */}
             <section className="catalog">
 
@@ -1312,6 +1370,43 @@ function App() {
                                                 }
                                             )}
                                     </p>
+
+                                    {/* Buy button */}
+                                    {/* This handles three cases: owned games show Owned, 
+                                        games without a price cannot be purchased, 
+                                        and other games show a Buy button. 
+                                        The button also prevents repeated clicks while a purchase is in progress. */}
+                                    {account?.role === "user" && (
+                                        <div className="purchase-actions">
+                                            {library.some((item) => item.game_id === game.game_id) ? (
+                                                <p className="owned-label">Owned</p>
+                                            ) : game.price == null ? (
+                                                <button type="button" disabled>
+                                                    Not available for purchase
+                                                </button>
+                                            ) : (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handlePurchase(game.game_id)}
+                                                        disabled={!!purchaseLoading[game.game_id]}
+                                                    >
+                                                        {purchaseLoading[game.game_id]
+                                                            ? "Purchasing..."
+                                                            : `Buy for $${Number(game.price).toFixed(2)}`}
+                                                    </button>
+
+                                                    {purchaseErrors[game.game_id] && (
+                                                        <p className="error">{purchaseErrors[game.game_id]}</p>
+                                                    )}
+
+                                                    {purchaseMessages[game.game_id] && (
+                                                        <p className="success">{purchaseMessages[game.game_id]}</p>
+                                                    )}
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
 
                                     {/* Button for opening and closing reviews */}
                                     <button

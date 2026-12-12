@@ -41,3 +41,7 @@ Register that `user` (role) and then promote their role to `publisher` via scrip
 
 If a `publisher`, who hasn't been added to publishers yet, posts a game, it will add them to `publishers`.
 
+
+Top-up balance:
+select balance, username, account_id from accounts where account_id=1;
+update accounts set balance=100 where account_id=1;
