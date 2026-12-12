@@ -7,7 +7,7 @@ CREATE TABLE accounts (
 	email VARCHAR(254) UNIQUE NOT NULL,
 	phone_number VARCHAR(15) UNIQUE DEFAULT NULL,
 	password_hash TEXT NOT NULL,
-	balance INT,
+	balance DECIMAL(10,2) DEFAULT 0.00 CHECK (balance >= 0),
     role VARCHAR(10) DEFAULT 'user' CHECK (role IN ('user', 'publisher')) NOT NULL
 );
 

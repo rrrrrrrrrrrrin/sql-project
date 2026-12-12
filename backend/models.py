@@ -83,6 +83,11 @@ class Account(Base):
             "role IN ('user', 'publisher')",
             name="accounts_role_check"
         ),
+
+        CheckConstraint(
+            "balance >= 0",
+            name="accounts_balance_check"
+        ),
     )
 
     account_id: Mapped[int] = mapped_column(
@@ -115,9 +120,10 @@ class Account(Base):
         nullable=False
     )
 
-    balance: Mapped[int | None] = mapped_column(
-        Integer,
-        nullable=True
+    balance: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2),
+        nullable=True,
+        server_default=text("0.00")
     )
 
     role: Mapped[str] = mapped_column(

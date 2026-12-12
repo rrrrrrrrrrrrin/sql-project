@@ -47,7 +47,7 @@ from sqlalchemy.orm import (
     relationship
 )
 
-from models import Account, Game, GameReview, Developer, Publisher
+from models import Account, Game, Library, GameReview, Developer, Publisher
 
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
@@ -393,6 +393,63 @@ def get_games(db: Session = Depends(get_db)):
         raise HTTPException(
             status_code=503,
             detail="Could not retrieve games from the database. Check the database connection and games table.",
+        )
+
+
+# Endpoint: get the current user's game library
+# Each user can only access their own library
+@app.get(
+    "/api/library",
+    summary="Get current user's library",
+    description="Returns all games owned by the authenticated account.",
+    tags=["Library"],
+)
+def get_my_library(
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Retrieve library entries belonging to the authenticated account
+        # DLC entries are excluded for now
+        library_entries = db.scalars(
+            select(Library)
+            .options(selectinload(Library.game))
+            .where(
+                Library.account_id == account["account_id"],
+                Library.dlc_id.is_(None)
+            )
+            .order_by(
+                Library.purchase_date.desc(),
+                Library.library_id.desc()
+            )
+        ).all()
+
+        # Convert ORM objects into JSON-compatible dictionaries
+        library_data = []
+
+        for entry in library_entries:
+            game = entry.game
+
+            library_data.append({
+                "library_id": entry.library_id,
+                "game_id": game.game_id,
+                "title": game.title,
+                "genre": game.genre,
+                "price": (
+                    float(game.price)
+                    if game.price is not None
+                    else None
+                ),
+                "purchase_date": entry.purchase_date.isoformat(),
+                "playtime_hours": entry.playtime_hours
+            })
+
+        return library_data
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not retrieve your game library.",
         )
 
 
