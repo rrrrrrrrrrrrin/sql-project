@@ -359,6 +359,13 @@ class GameReview(Base):
             "rating >= 1 AND rating <= 10",
             name="game_reviews_rating_check"
         ),
+
+        # One account can leave only one review for each game
+        UniqueConstraint(
+            "account_id",
+            "game_id",
+            name="uq_game_reviews_account_game"
+        ),
     )
 
     # Primary key

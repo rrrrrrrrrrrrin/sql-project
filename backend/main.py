@@ -43,7 +43,7 @@ from sqlalchemy.orm import (
     relationship
 )
 
-from models import Account, Game, Publisher
+from models import Account, Game, GameReview, Publisher
 
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
@@ -120,6 +120,19 @@ class GameCreate(BaseModel):
             return value.strip()
         return value
 
+# Review model
+class ReviewRequest(BaseModel):
+    rating: int = Field(ge=1, le=10)
+    review_text: str | None = Field(default=None, max_length=5000)
+
+    # Remove unnecessary spaces from review text
+    @field_validator("review_text", mode="before")
+    @classmethod
+    def strip_review_text(cls, value):
+        if isinstance(value, str):
+            value = value.strip()
+            return value if value else None
+        return value
 
 # Registration model
 class RegisterRequest(BaseModel):
@@ -241,6 +254,22 @@ def require_publisher(account: dict = Depends(get_current_account)):
         )
 
     return account
+
+# Convert a GameReview ORM object into a JSON-compatible dictionary
+def review_to_dict(review: GameReview, username: str | None):
+    return {
+        "review_id": review.review_id,
+        "game_id": review.game_id,
+        "account_id": review.account_id,
+        "username": username,
+        "rating": review.rating,
+        "review_text": review.review_text,
+        "review_date": (
+            review.review_date.isoformat()
+            if review.review_date is not None
+            else None
+        )
+    }
 
 
 # tags:
@@ -545,3 +574,248 @@ def publish_game(
             status_code=503,
             detail="Game publishing service is unavailable.",
         ) from exc
+
+
+# Endpoint: get all reviews for a specific game
+# Anyone can view game reviews without authentication
+@app.get(
+    "/api/games/{game_id}/reviews",
+    summary="Get reviews for a game",
+    description="Returns all reviews for a game, including the average rating and review count.",
+    tags=["Reviews"],
+)
+def get_game_reviews(
+    game_id: int,
+    db: Session = Depends(get_db)
+):
+    try:
+        # Check whether the game exists
+        game = db.get(Game, game_id)
+
+        if game is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Game not found.",
+            )
+
+        # Retrieve all reviews and their authors
+        # Outer join also allows displaying older reviews without an account
+        review_rows = db.execute(
+            select(GameReview, Account.username)
+            .outerjoin(
+                Account,
+                GameReview.account_id == Account.account_id
+            )
+            .where(GameReview.game_id == game_id)
+            .order_by(
+                GameReview.review_date.desc(),
+                GameReview.review_id.desc()
+            )
+        ).all()
+
+        # Calculate average rating and total number of reviews
+        average_rating, review_count = db.execute(
+            select(
+                func.avg(GameReview.rating),
+                func.count(GameReview.review_id)
+            ).where(GameReview.game_id == game_id)
+        ).one()
+
+        return {
+            "game_id": game_id,
+            "average_rating": (
+                float(average_rating)
+                if average_rating is not None
+                else None
+            ),
+            "review_count": review_count,
+            "reviews": [
+                review_to_dict(review, username)
+                for review, username in review_rows
+            ]
+        }
+
+    except SQLAlchemyError:
+        raise HTTPException(
+            status_code=503,
+            detail="Could not retrieve game reviews.",
+        )
+
+
+# Endpoint: create a review for a game
+# Only authenticated users can create reviews
+@app.post(
+    "/api/games/{game_id}/reviews",
+    status_code=201,
+    summary="Create a game review",
+    description="Creates a review for a game. Each account can review a game only once.",
+    tags=["Reviews"],
+)
+def create_game_review(
+    game_id: int,
+    data: ReviewRequest,
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Check whether the game exists
+        game = db.get(Game, game_id)
+
+        if game is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Game not found.",
+            )
+
+        # Check whether this account has already reviewed the game
+        existing_review = db.scalar(
+            select(GameReview).where(
+                GameReview.account_id == account["account_id"],
+                GameReview.game_id == game_id
+            )
+        )
+
+        if existing_review is not None:
+            raise HTTPException(
+                status_code=409,
+                detail="You have already reviewed this game.",
+            )
+
+        # Create a new review using SQLAlchemy ORM
+        new_review = GameReview(
+            game_id=game_id,
+            account_id=account["account_id"],
+            rating=data.rating,
+            review_text=data.review_text
+        )
+
+        db.add(new_review)
+        db.commit()
+
+        # Retrieve generated database values
+        db.refresh(new_review)
+
+        return review_to_dict(
+            new_review,
+            account["username"]
+        )
+
+    except IntegrityError as exc:
+        # Handle duplicate reviews, including simultaneous requests
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="You have already reviewed this game.",
+        ) from exc
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Could not create game review.",
+        ) from exc
+
+
+# Endpoint: update an existing review
+# Only the author of the review can update it
+@app.put(
+    "/api/reviews/{review_id}",
+    summary="Update a game review",
+    description="Updates an existing review. Only the author can perform this action.",
+    tags=["Reviews"],
+)
+def update_game_review(
+    review_id: int,
+    data: ReviewRequest,
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Find the review by its ID
+        review = db.get(GameReview, review_id)
+
+        if review is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Review not found.",
+            )
+
+        # Only the author can update the review
+        if review.account_id != account["account_id"]:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only update your own reviews.",
+            )
+
+        # Update the review fields
+        review.rating = data.rating
+        review.review_text = data.review_text
+
+        db.commit()
+
+        # Retrieve the updated database values
+        db.refresh(review)
+
+        return review_to_dict(
+            review,
+            account["username"]
+        )
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Could not update game review.",
+        ) from exc
+
+
+# Endpoint: delete an existing review
+# Only the author of the review can delete it
+@app.delete(
+    "/api/reviews/{review_id}",
+    summary="Delete a game review",
+    description="Deletes an existing review. Only the author can perform this action.",
+    tags=["Reviews"],
+)
+def delete_game_review(
+    review_id: int,
+    account: dict = Depends(get_current_account),
+    db: Session = Depends(get_db)
+):
+    try:
+        # Find the review by its ID
+        review = db.get(GameReview, review_id)
+
+        if review is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Review not found.",
+            )
+
+        # Only the author can delete the review
+        if review.account_id != account["account_id"]:
+            raise HTTPException(
+                status_code=403,
+                detail="You can only delete your own reviews.",
+            )
+
+        # Delete the review from the database
+        db.delete(review)
+        db.commit()
+
+        return {
+            "message": "Review deleted successfully.",
+            "review_id": review_id
+        }
+
+    except SQLAlchemyError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=503,
+            detail="Could not delete game review.",
+        ) from exc
+    
