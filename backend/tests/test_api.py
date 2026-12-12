@@ -3,7 +3,6 @@
 import pytest
 from sqlalchemy import text
 
-
 # Create a test game directly in the dedicated test database
 def create_test_game(db_connection):
     result = db_connection.execute(
@@ -52,7 +51,7 @@ def create_test_user(client, username="review_author"):
     }
 
 
-# First API tests
+# ===========================  First API tests ============================
 
 def test_health_endpoint(client):
     response = client.get("/api/health")
@@ -100,7 +99,39 @@ def test_get_games_returns_list(client):
     assert isinstance(response.json(), list)
 
 
-# Reviews API tests
+# =========================== Reviews API tests ==========================
+
+# Give a test user ownership of the game
+def give_user_game_ownership(db_connection, username, game_id):
+    result = db_connection.execute(
+        text("""
+            INSERT INTO library (
+                account_id,
+                game_id,
+                dlc_id,
+                playtime_hours
+            )
+            SELECT
+                account_id,
+                :game_id,
+                NULL,
+                0
+            FROM accounts
+            WHERE username = :username
+            RETURNING library_id
+        """),
+        {
+            "username": username,
+            "game_id": game_id
+        }
+    )
+
+    assert result.scalar_one_or_none() is not None, (
+        f"Could not give {username} ownership of game {game_id}"
+    )
+
+    db_connection.commit()
+
 
 def test_get_game_reviews_returns_empty_list(client, db_connection):
     game_id = create_test_game(db_connection)
@@ -143,6 +174,12 @@ def test_create_review_successfully(client, db_connection):
     game_id = create_test_game(db_connection)
     headers = create_test_user(client)
 
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
+
     response = client.post(
         f"/api/games/{game_id}/reviews",
         json={
@@ -165,6 +202,12 @@ def test_create_review_successfully(client, db_connection):
 def test_account_cannot_review_same_game_twice(client, db_connection):
     game_id = create_test_game(db_connection)
     headers = create_test_user(client)
+
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
 
     review_data = {
         "rating": 9,
@@ -226,6 +269,12 @@ def test_update_own_review(client, db_connection):
     game_id = create_test_game(db_connection)
     headers = create_test_user(client)
 
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
+
     create_response = client.post(
         f"/api/games/{game_id}/reviews",
         json={
@@ -267,6 +316,12 @@ def test_account_cannot_update_another_users_review(
         "review_other"
     )
 
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
+
     create_response = client.post(
         f"/api/games/{game_id}/reviews",
         json={"rating": 8},
@@ -287,6 +342,12 @@ def test_account_cannot_update_another_users_review(
 def test_delete_own_review(client, db_connection):
     game_id = create_test_game(db_connection)
     headers = create_test_user(client)
+
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
 
     create_response = client.post(
         f"/api/games/{game_id}/reviews",
@@ -324,6 +385,12 @@ def test_account_cannot_delete_another_users_review(
     other_headers = create_test_user(
         client,
         "review_other"
+    )
+
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
     )
 
     create_response = client.post(
@@ -366,6 +433,18 @@ def test_get_reviews_calculates_average_rating(client, db_connection):
         "review_other"
     )
 
+    give_user_game_ownership(
+        db_connection,
+        "review_author",
+        game_id
+    )
+
+    give_user_game_ownership(
+        db_connection,
+        "review_other",
+        game_id
+    )
+
     client.post(
         f"/api/games/{game_id}/reviews",
         json={"rating": 8},
@@ -391,6 +470,7 @@ def test_get_reviews_calculates_average_rating(client, db_connection):
     assert len(data["reviews"]) == 2
 
 
+# ============================================ Library and Wallet =======================================
 # Set the balance of a test account
 def set_test_balance(db_connection, username, balance):
     db_connection.execute(
@@ -408,7 +488,7 @@ def set_test_balance(db_connection, username, balance):
     db_connection.commit()
 
 
-# Wallet API tests
+# =================================== Wallet API tests ==================================
 
 def test_wallet_requires_authentication(client):
     response = client.get("/api/wallet")
@@ -433,7 +513,7 @@ def test_get_wallet_balance(client, db_connection):
     assert response.json()["currency"] == "USD"
 
 
-# Game purchase tests
+# ========================================== Game purchase tests ===========================================
 
 def test_purchase_game_successfully(client, db_connection):
     game_id = create_test_game(db_connection)
