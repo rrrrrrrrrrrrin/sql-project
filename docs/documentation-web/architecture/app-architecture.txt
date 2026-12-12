@@ -20,13 +20,19 @@
         |              React + Vite                  |
         |                                            |
         |  +--------------------------------------+  |
-        |  |             User Interface           |  |
+        |  |            User Interface            |  |
         |  |                                      |  |
         |  |  - Game Catalog                      |  |
         |  |  - Registration and Login            |  |
         |  |  - Account Information               |  |
+        |  |  - Wallet Balance                    |  |
+        |  |  - Game Library                      |  |
+        |  |  - Game Purchasing                   |  |
+        |  |  - Game Reviews                      |  |
+        |  |  - Expandable DLC Lists              |  |
         |  |  - Publisher Functions               |  |
         |  |  - Game Publishing Form              |  |
+        |  |  - DLC Publishing Form               |  |          |  |
         |  +--------------------------------------+  |
         |                                            |
         |  Authentication: JWT in sessionStorage     |
@@ -34,10 +40,23 @@
                               |
                               |
                     HTTP REQUESTS / JSON
-                    GET /api/games
+
+                    GET  /api/games
+                    GET  /api/me
+                    GET  /api/wallet
+                    GET  /api/library
+                    GET  /api/publisher/games
+
                     POST /api/register
                     POST /api/login
                     POST /api/games
+                    POST /api/library/purchase/{game_id}
+                    POST /api/games/{game_id}/reviews
+                    POST /api/games/{game_id}/dlcs
+
+                    PUT    /api/reviews/{review_id}
+                    DELETE /api/reviews/{review_id}
+
                     Authorization: Bearer <JWT>
                               |
                               v
@@ -49,11 +68,28 @@
         |  +--------------------------------------+  |
         |  |             API ENDPOINTS            |  |
         |  |                                      |  |
-        |  |  - GET  /api/games                   |  |
-        |  |  - POST /api/register                |  |
-        |  |  - POST /api/login                   |  |
-        |  |  - GET  /api/me                      |  |
-        |  |  - POST /api/games                   |  |
+        |  |  - GET    /api/health                |  |
+        |  |  - GET    /api/games                 |  |
+        |  |  - POST   /api/register              |  |
+        |  |  - POST   /api/login                 |  |
+        |  |  - GET    /api/me                    |  |
+        |  |  - POST   /api/games                 |  |
+        |  |                                      |  |
+        |  |  - GET    /api/wallet                |  |
+        |  |  - GET    /api/library               |  |
+        |  |  - POST                              |  |
+        |  |    /api/library/purchase/{game_id}   |  |
+        |  |                                      |  |
+        |  |  - GET                               |  |
+        |  |    /api/games/{game_id}/reviews      |  |
+        |  |  - POST                              |  |
+        |  |    /api/games/{game_id}/reviews      |  |
+        |  |  - PUT    /api/reviews/{review_id}   |  |
+        |  |  - DELETE /api/reviews/{review_id}   |  |
+        |  |                                      |  |
+        |  |  - GET    /api/publisher/games       |  |
+        |  |  - POST   /api/games/{game_id}/dlcs  |  |
+        |  |                                      |  |
         |  +--------------------------------------+  |
         |                    |                       |
         |                    v                       |
