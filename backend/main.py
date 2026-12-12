@@ -47,7 +47,7 @@ from sqlalchemy.orm import (
     relationship
 )
 
-from models import Account, Game, Library, GameReview, Developer, Publisher
+from models import Account, Game, DLC, Library, GameReview, Developer, Publisher
 
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
@@ -136,7 +136,27 @@ class GameCreate(BaseModel):
         if isinstance(value, str):
             return value.strip() or None
         return value
-    
+
+# DLC model
+class DLCCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    release_date: date
+    price: Decimal = Field(
+        ge=0,
+        le=99999999.99,
+        max_digits=10,
+        decimal_places=2
+    )
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value):
+        value = value.strip()
+
+        if not value:
+            raise ValueError("DLC title cannot be empty.")
+
+        return value
 
 # Review model
 class ReviewRequest(BaseModel):
@@ -352,7 +372,8 @@ def get_games(db: Session = Depends(get_db)):
             select(Game)
             .options(
                 selectinload(Game.developers),
-                selectinload(Game.publishers)
+                selectinload(Game.publishers),
+                selectinload(Game.dlcs),
             )
             .order_by(Game.game_id)
         ).all()
@@ -383,7 +404,17 @@ def get_games(db: Session = Depends(get_db)):
                     float(game.price)
                     if game.price is not None
                     else None
-                )
+                ),
+
+                "dlcs": [
+                    {
+                        "dlc_id": dlc.dlc_id,
+                        "title": dlc.title,
+                        "release_date": dlc.release_date.isoformat(),
+                        "price": float(dlc.price) if dlc.price is not None else None
+                    }
+                    for dlc in game.dlcs
+                ],
             })
 
         return games_data
@@ -394,6 +425,29 @@ def get_games(db: Session = Depends(get_db)):
             status_code=503,
             detail="Could not retrieve games from the database. Check the database connection and games table.",
         )
+
+
+# Endpoint to retrieve publisher's games from the database
+@app.get("/api/publisher/games")
+def get_publisher_games(
+    account: dict = Depends(require_publisher),
+    db: Session = Depends(get_db)
+):
+    # Find games connected to the logged-in publisher
+    publisher_games = db.scalars(
+        select(Game)
+        .join(Game.publishers)
+        .where(Publisher.account_id == account["account_id"])
+        .order_by(Game.title)
+    ).unique().all()
+
+    return [
+        {
+            "game_id": game.game_id,
+            "title": game.title
+        }
+        for game in publisher_games
+    ]
 
 
 # Endpoint: get the current user's game library
@@ -870,6 +924,77 @@ def publish_game(
             status_code=503,
             detail="Game publishing service is unavailable.",
         ) from exc
+
+
+# Endpoint: let publishers publish DLCs
+@app.post("/api/games/{game_id}/dlcs", status_code=201)
+def create_dlc(
+    game_id: int,
+    dlc_data: DLCCreate,
+    account: dict = Depends(require_publisher),
+    db: Session = Depends(get_db)
+):
+    # Find the game and load its publishers
+    game = db.scalar(
+        select(Game)
+        .options(selectinload(Game.publishers))
+        .where(Game.game_id == game_id)
+    )
+
+    if game is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Game not found."
+        )
+
+    # Find the publisher profile belonging to the logged-in account
+    publisher = db.scalar(
+        select(Publisher).where(
+            Publisher.account_id == account["account_id"]
+        )
+    )
+
+    # A publisher can only add DLCs to their own games
+    if publisher is None or not any(
+        item.publish_id == publisher.publish_id
+        for item in game.publishers
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="You can only add DLCs to your own games."
+        )
+
+    # Create the DLC
+    new_dlc = DLC(
+        game_id=game_id,
+        title=dlc_data.title,
+        release_date=dlc_data.release_date,
+        price=dlc_data.price
+    )
+
+    db.add(new_dlc)
+
+    try:
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="A DLC with this title already exists."
+        )
+
+    db.refresh(new_dlc)
+
+    return {
+        "message": "DLC created successfully.",
+        "dlc_id": new_dlc.dlc_id,
+        "game_id": new_dlc.game_id,
+        "title": new_dlc.title,
+        "release_date": new_dlc.release_date.isoformat(),
+        "price": float(new_dlc.price) if new_dlc.price is not None else None
+    }
 
 
 # Endpoint: get all reviews for a specific game

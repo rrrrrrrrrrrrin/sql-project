@@ -20,6 +20,13 @@ function App() {
     const [loading, setLoading] = useState(true);  // starts with true because page hasn't loaded its games yet
     const [error, setError] = useState("");
 
+
+    // Games published by the current publisher
+    const [publisherGames, setPublisherGames] = useState([]);
+    const [publisherGamesLoading, setPublisherGamesLoading] = useState(false);
+    const [publisherGamesError, setPublisherGamesError] = useState("");
+
+
     // Authentication state
     // We check whether the browser already has a saved login token
     // If it does, we use it; otherwise, the token starts empty
@@ -75,6 +82,23 @@ function App() {
         developer_name: "",
         price: ""
     });
+
+
+    // DLC publishing form
+    const [dlcForm, setDlcForm] = useState({
+        game_id: "",
+        title: "",
+        release_date: "",
+        price: ""
+    });
+
+    const [dlcLoading, setDlcLoading] = useState(false);
+    const [dlcError, setDlcError] = useState("");
+    const [dlcMessage, setDlcMessage] = useState("");
+
+    // Tracks which game cards have their DLC sections expanded
+    const [expandedDLCs, setExpandedDLCs] = useState({});
+
 
     const [publishLoading, setPublishLoading] = useState(false);
     const [publishError, setPublishError] = useState("");
@@ -154,6 +178,38 @@ function App() {
         // Finish loading regardless of success or failure
         } finally {
             setLoading(false);
+        }
+    }
+
+
+    // Load only games published by the current publisher
+    async function loadPublisherGames(authToken = token) {
+        setPublisherGamesLoading(true);
+        setPublisherGamesError("");
+
+        try {
+            const response = await fetch("/api/publisher/games", {
+                headers: {
+                    Authorization: `Bearer ${authToken}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not load your published games."
+                );
+            }
+
+            setPublisherGames(data);
+
+        } catch (err) {
+            setPublisherGamesError(
+                err.message || "Could not load your published games."
+            );
+        } finally {
+            setPublisherGamesLoading(false);
         }
     }
 
@@ -631,6 +687,8 @@ function App() {
                     loadWallet(savedToken),
                     loadLibrary(savedToken)
                 ]);
+            } else if (data.role === "publisher") {
+                await loadPublisherGames(savedToken);
             }
 
         // Token is invalid or expired, or backend cannot be reached
@@ -791,6 +849,8 @@ function App() {
                         loadWallet(data.access_token),
                         loadLibrary(data.access_token)
                     ]);
+                } else if (data.role === "publisher") {
+                    await loadPublisherGames(data.access_token);
                 }
 
                 // Clear the login form after successful login
@@ -830,6 +890,8 @@ function App() {
         setPurchaseErrors({});
         setPurchaseMessages({});
 
+        setPublisherGames([]);
+        setPublisherGamesError("");
 
         setAuthMode("login");  // return to login mode
 
@@ -959,7 +1021,10 @@ function App() {
             });
 
             // Reload the catalog to display the new game
-            await loadGames();
+            await Promise.all([
+                loadGames(),
+                loadPublisherGames(token)
+            ]);
 
         } catch (err) {
             setPublishError(err.message || "Something went wrong.");
@@ -967,6 +1032,105 @@ function App() {
             setPublishLoading(false);
         }
     }
+
+    // Update the DLC form when the publisher types
+    function handleDlcChange(event) {
+        const { name, value } = event.target;
+
+        setDlcForm(previous => ({
+            ...previous,
+            [name]: value
+        }));
+    }
+
+
+    // Submit a new DLC to the backend
+    async function handleDlcSubmit(event) {
+        event.preventDefault();
+
+        const gameId = Number(dlcForm.game_id);
+        const title = dlcForm.title.trim();
+        const priceText = dlcForm.price.trim();
+
+        if (!gameId) {
+            setDlcError("Please select a game.");
+            return;
+        }
+
+        if (!title || title.length > 100) {
+            setDlcError("DLC title must contain 1–100 characters.");
+            return;
+        }
+
+        if (!dlcForm.release_date) {
+            setDlcError("Please select a release date.");
+            return;
+        }
+
+        if (!/^\d+(\.\d{1,2})?$/.test(priceText)) {
+            setDlcError("Price must have no more than 2 decimal places.");
+            return;
+        }
+
+        const price = Number(priceText);
+
+        if (
+            !Number.isFinite(price) ||
+            price < 0 ||
+            price > 99999999.99
+        ) {
+            setDlcError("Price must be between 0 and 99999999.99.");
+            return;
+        }
+
+        setDlcLoading(true);
+        setDlcError("");
+        setDlcMessage("");
+
+        try {
+            const response = await fetch(
+                `/api/games/${gameId}/dlcs`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        release_date: dlcForm.release_date,
+                        price: price
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.detail || "Could not create DLC."
+                );
+            }
+
+            setDlcMessage(`"${data.title}" was successfully created!`);
+
+            setDlcForm(previous => ({
+                ...previous,
+                title: "",
+                release_date: "",
+                price: ""
+            }));
+
+            // Reload games so the new DLC appears in the catalog
+            await loadGames();
+
+        } catch (err) {
+            setDlcError(err.message || "Something went wrong.");
+        } finally {
+            setDlcLoading(false);
+        }
+    }
+
 
     // This tells React to call loadGames() when the component App first appears on the page
     // To not have to click the "Refresh games" button to load the games on the first visit
@@ -1286,9 +1450,113 @@ function App() {
                             </button>
 
                         </form>
+                    </section>     
+                )}
+
+                {/* DLC publishing form: only displayed to publishers */}
+                {account?.role === "publisher" && (
+                    <section className="section-panel">
+
+                        <h2>Publish a DLC</h2>
+
+                        <p>Add downloadable content to one of your published games.</p>
+
+                        <form onSubmit={handleDlcSubmit}>
+
+                            <label>
+                                Game
+                                <select
+                                    name="game_id"
+                                    value={dlcForm.game_id}
+                                    onChange={handleDlcChange}
+                                    disabled={publisherGamesLoading || publisherGames.length === 0}
+                                    required
+                                >
+                                    <option value="">
+                                        {publisherGamesLoading
+                                            ? "Loading your games..."
+                                            : "Select your game"}
+                                    </option>
+
+                                    {publisherGames.map(game => (
+                                        <option
+                                            key={game.game_id}
+                                            value={game.game_id}
+                                        >
+                                            {game.title}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                {publisherGamesError && (
+                                    <p className="error-message">{publisherGamesError}</p>
+                                )}
+
+                                {!publisherGamesLoading &&
+                                    !publisherGamesError &&
+                                    publisherGames.length === 0 && (
+                                        <p>You haven't published any games yet.</p>
+                                    )}
+
+                            </label>
+
+                            <label>
+                                DLC title
+                                <input
+                                    type="text"
+                                    name="title"
+                                    value={dlcForm.title}
+                                    onChange={handleDlcChange}
+                                    maxLength={100}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Release date
+                                <input
+                                    type="date"
+                                    name="release_date"
+                                    value={dlcForm.release_date}
+                                    onChange={handleDlcChange}
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Price (USD)
+                                <input
+                                    type="number"
+                                    name="price"
+                                    value={dlcForm.price}
+                                    onChange={handleDlcChange}
+                                    min="0"
+                                    max={99999999.99}
+                                    step="0.01"
+                                    required
+                                />
+                            </label>
+
+                            {dlcError && (
+                                <p className="error-message">{dlcError}</p>
+                            )}
+
+                            {dlcMessage && (
+                                <p className="success-message">{dlcMessage}</p>
+                            )}
+
+                            <button
+                                type="submit"
+                                disabled={dlcLoading || publisherGames.length === 0}
+                            >
+                                {dlcLoading ? "Publishing..." : "Publish DLC"}
+                            </button>
+
+                        </form>
 
                     </section>
                 )}
+
 
                 <div className="catalog-heading">
                     <h2>Game catalog</h2>
@@ -1406,6 +1674,72 @@ function App() {
                                                 </>
                                             )}
                                         </div>
+                                    )}
+
+                                    {/* Expandable DLC list */}
+                                    <button
+                                        type="button"
+                                        className="dlcs-toggle-button"
+                                        aria-expanded={Boolean(expandedDLCs[game.game_id])}
+                                        aria-controls={`dlcs-${game.game_id}`}
+                                        onClick={() => {
+                                            setExpandedDLCs(previous => ({
+                                                ...previous,
+                                                [game.game_id]: !previous[game.game_id]
+                                            }));
+                                        }}
+                                    >
+                                        <span>
+                                            Downloadable content ({game.dlcs?.length ?? 0})
+                                        </span>
+
+                                        <span
+                                            className={`reviews-arrow ${expandedDLCs[game.game_id] ? "is-open" : ""
+                                                }`}
+                                            aria-hidden="true"
+                                        >
+                                            ⌄
+                                        </span>
+                                    </button>
+
+                                    {expandedDLCs[game.game_id] && (
+                                        <section
+                                            className="dlcs-section"
+                                            id={`dlcs-${game.game_id}`}
+                                        >
+                                            {!game.dlcs || game.dlcs.length === 0 ? (
+                                                <p>No DLCs available for this game.</p>
+                                            ) : (
+                                                <div className="dlc-list">
+
+                                                    {game.dlcs.map(dlc => (
+                                                        <article
+                                                            className="dlc-item"
+                                                            key={dlc.dlc_id}
+                                                        >
+                                                            <h4>{dlc.title}</h4>
+
+                                                            <p>
+                                                                Release date:{" "}
+                                                                {dlc.release_date
+                                                                    ? new Date(
+                                                                        `${dlc.release_date}T00:00:00`
+                                                                    ).toLocaleDateString()
+                                                                    : "Unknown"}
+                                                            </p>
+
+                                                            <p>
+                                                                Price:{" "}
+                                                                {dlc.price == null
+                                                                    ? "Unavailable"
+                                                                    : `$${Number(dlc.price).toFixed(2)}`}
+                                                            </p>
+                                                        </article>
+                                                    ))}
+
+                                                </div>
+                                            )}
+                                        </section>
                                     )}
 
                                     {/* Button for opening and closing reviews */}

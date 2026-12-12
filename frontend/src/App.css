@@ -502,7 +502,7 @@
 }
 
 
-/* ======================== LIBRARY AND WALLET ==========================*/
+/* ======================== LIBRARY AND WALLET ========================== */
 .wallet-balance {
   margin-top: 15px;
 }
@@ -538,4 +538,39 @@
 
 .success {
   color: #42a86b;
+}
+
+
+/* ========================= DLCs ========================= */
+.dlcs-toggle-button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.dlcs-section {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #444;
+  border-radius: 8px;
+}
+
+.dlc-list {
+  display: grid;
+  gap: 12px;
+}
+
+.dlc-item {
+  padding: 12px;
+  border-bottom: 1px solid #444;
+}
+
+.dlc-item:last-child {
+  border-bottom: none;
+}
+
+.dlc-item h4 {
+  margin-top: 0;
 }
