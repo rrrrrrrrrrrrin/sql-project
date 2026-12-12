@@ -43,7 +43,7 @@ from sqlalchemy.orm import (
     relationship
 )
 
-from models import Account, Game, GameReview, Publisher
+from models import Account, Game, GameReview, Developer, Publisher
 
 import jwt  # Creates and verifies JSON Web Tokens (for authentication)
 from fastapi.security import OAuth2PasswordBearer  # Extracts a Bearer token from the Authorization header
@@ -105,6 +105,8 @@ class GameCreate(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     release_date: date
     genre: str = Field(min_length=1, max_length=50)
+    developer_name: str = Field(min_length=1, max_length=100)
+
     price: Decimal = Field(
         ge=Decimal("0"),
         le=Decimal("99999999.99"),
@@ -113,7 +115,7 @@ class GameCreate(BaseModel):
     )
 
     # Remove unnecessary spaces before validating title and genre
-    @field_validator("title", "genre", mode="before")
+    @field_validator("title", "genre", "developer_name", mode="before")
     @classmethod
     def strip_game_text(cls, value):
         if isinstance(value, str):
@@ -523,6 +525,22 @@ def publish_game(
                 detail="Publisher profile not found. Contact an administrator."
             )
 
+
+        # Find an existing developer by name
+        developer = db.scalar(
+            select(Developer).where(
+                Developer.name == game.developer_name
+            )
+        )
+
+        # Create a developer if they do not exist yet
+        if developer is None:
+            developer = Developer(
+                name=game.developer_name
+            )
+            db.add(developer)
+
+
         # Create a new game using SQLAlchemy ORM
         new_game = Game(
             title=game.title,
@@ -533,6 +551,9 @@ def publish_game(
 
         # Automatically link the game to its publisher
         new_game.publishers.append(publisher)
+
+        # Automatically link the developer to the new game
+        new_game.developers.append(developer)
 
         # Add the game to the database
         db.add(new_game)
@@ -551,6 +572,7 @@ def publish_game(
                 else None
             ),
             "genre": new_game.genre,
+            "developer_name": developer.name,
             "price": (
                 float(new_game.price)
                 if new_game.price is not None

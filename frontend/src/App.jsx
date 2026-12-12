@@ -54,6 +54,7 @@ function App() {
         title: "",
         release_date: "",
         genre: "",
+        developer_name: "",
         price: ""
     });
 
@@ -685,6 +686,7 @@ function App() {
         // Prepare and validate game data
         const title = gameForm.title.trim();
         const genre = gameForm.genre.trim();
+        const developerName = gameForm.developer_name.trim();
         const priceText = gameForm.price.trim();
 
         if (!title || title.length > 100) {
@@ -694,6 +696,11 @@ function App() {
 
         if (!genre || genre.length > 50) {
             setPublishError("Genre must contain 1–50 characters.");
+            return;
+        }
+
+        if (!developerName || developerName.length > 100) {
+            setPublishError("Developer name must contain 1–100 characters.");
             return;
         }
 
@@ -744,6 +751,7 @@ function App() {
                     title: title,
                     release_date: gameForm.release_date,
                     genre: genre,
+                    developer_name: developerName,
                     price: price
                 })
             });
@@ -766,6 +774,7 @@ function App() {
                 title: "",
                 release_date: "",
                 genre: "",
+                developer_name: "",
                 price: ""
             });
 
@@ -994,6 +1003,19 @@ function App() {
                                     onChange={handleGameChange}
                                     minLength={1}
                                     maxLength="50"
+                                    required
+                                />
+                            </label>
+
+                            <label>
+                                Developer name
+                                <input
+                                    type="text"
+                                    name="developer_name"
+                                    value={gameForm.developer_name}
+                                    onChange={handleGameChange}
+                                    minLength={1}
+                                    maxLength="100"
                                     required
                                 />
                             </label>
