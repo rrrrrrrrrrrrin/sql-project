@@ -1,14 +1,165 @@
 [
     {
+        "game_id": 1,
         "title": "Resident Evil",
         "release_date": "1996-03-22",
         "genre": "Horror",
-        "price": 4.99
-    }, 
+        "price": 4.99,
+        "developers": [
+            "Capcom"
+        ],
+        "publishers": [
+            "Capcom"
+        ]
+    },
     {
         "title": "Resident Evil 2",
         "release_date": "1998-01-21",
         "genre": "Horror",
-        "price": 4.99
+        "price": 4.99,
+        "developers": [
+            "Capcom"
+        ],
+        "publishers": [
+            "Capcom"
+        ]
+    },
+    {
+        "game_id": 3,
+        "title": "Resident Evil 3",
+        "release_date": "1998-09-22",
+        "genre": "Horror",
+        "price": 4.99,
+        "developers": [
+            "Capcom"
+        ],
+        "publishers": [
+            "Capcom"
+        ]
+    },
+    {
+        "title": "Silent Hill",
+        "release_date": "1999-02-23",
+        "genre": "Horror",
+        "price": 4.99,
+        "developers": [
+            "Team Silent"
+        ],
+        "publishers": [
+            "Konami"
+        ]
+    },
+    {
+        "title": "Silent Hill 2",
+        "release_date": "2001-09-24",
+        "genre": "Horror",
+        "price": 5.99,
+        "developers": [
+            "Team Silent"
+        ],
+        "publishers": [
+            "Konami"
+        ]
+    },
+    {
+        "title": "Half-Life",
+        "release_date": "1998-11-19",
+        "genre": "FPS",
+        "price": 4.99,
+        "developers": [
+            "Valve",
+            "Gearbox Software"
+        ],
+        "publishers": [
+            "Sierra Studios",
+            "Valve"
+        ]
+    },
+    {
+        "title": "Half-Life 2",
+        "release_date": "2004-11-16",
+        "genre": "FPS",
+        "price": 6.99,
+        "developers": [
+            "Valve"
+        ],
+        "publishers": [
+            "Valve",
+            "Sierra Entertainment"
+        ]
+    },
+    {
+        "title": "Fallout",
+        "release_date": "1997-10-10",
+        "genre": "RPG",
+        "price": 4.99,
+        "developers": [
+            "Interplay Productions"
+        ],
+        "publishers": [
+            "Interplay Productions"
+        ]
+    },
+    {
+        "title": "Fallout 2",
+        "release_date": "1998-10-29",
+        "genre": "RPG",
+        "price": 4.99,
+        "developers": [
+            "Black Isle Studios"
+        ],
+        "publishers": [
+            "Interplay Productions"
+        ]
+    },
+    {
+        "title": "Deus Ex",
+        "release_date": "2000-06-23",
+        "genre": "Cyberpunk RPG",
+        "price": 4.99,
+        "developers": [
+            "Ion Storm"
+        ],
+        "publishers": [
+            "Eidos Interactive"
+        ]
+    },
+    {
+        "title": "Max Payne",
+        "release_date": "2001-07-23",
+        "genre": "Action",
+        "price": 4.99,
+        "developers": [
+            "Remedy Entertainment",
+            "Rockstar Canada"
+        ],
+        "publishers": [
+            "Gathering of Developers",
+            "Rockstar Games"
+        ]
+    },
+    {
+        "title": "Heroes of Might and Magic III",
+        "release_date": "1999-02-28",
+        "genre": "Strategy",
+        "price": 5.99,
+        "developers": [
+            "New World Computing"
+        ],
+        "publishers": [
+            "3DO"
+        ]
+    },
+    {
+        "title": "Diablo II",
+        "release_date": "2000-06-28",
+        "genre": "Action RPG",
+        "price": 6.99,
+        "developers": [
+            "Blizzard North"
+        ],
+        "publishers": [
+            "Blizzard Entertainment"
+        ]
     }
 ]

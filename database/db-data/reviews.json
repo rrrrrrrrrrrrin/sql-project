@@ -1,9 +1,26 @@
 [
     {
-        "review_id": 1,
-        "game_id": 1,
+        "game_id": 2,
         "account_id": 1,
         "rating": 8,
-        "review_text": "Spookaaay~~"
+        "review_text": "Spookaaay~~. Jamie Lee Curtis meme. Send review."
+    },
+    {
+        "game_id": 1,
+        "account_id": 1,
+        "rating": 9,
+        "review_text": "'I am not used to escorting men'"
+    },
+    {
+        "game_id": 1,
+        "account_id": 2,
+        "rating": 5,
+        "review_text": "How did he see at night in those shades?"
+    },
+    {
+        "game_id": 3,
+        "account_id": 2,
+        "rating": 9,
+        "review_text": "Biker costume on Jill is my favourite"
     }
 ]

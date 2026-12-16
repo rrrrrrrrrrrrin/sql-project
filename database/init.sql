@@ -8,7 +8,7 @@ CREATE TABLE accounts (
 	phone_number VARCHAR(15) UNIQUE DEFAULT NULL,
 	password_hash TEXT NOT NULL,
 	balance DECIMAL(10,2) DEFAULT 0.00 CHECK (balance >= 0),
-    role VARCHAR(10) DEFAULT 'user' CHECK (role IN ('user', 'publisher')) NOT NULL
+    role VARCHAR(10) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'publisher'))
 );
 
 CREATE TABLE games (

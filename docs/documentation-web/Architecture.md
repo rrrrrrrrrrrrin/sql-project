@@ -491,12 +491,67 @@ docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d post
 cd frontend
 npm run dev
 
+**Подготовка и запуск frontend**
+
+Перед первым запуском frontend необходимо установить зависимости проекта.
+
+Для этого из корневой директории проекта выполняются команды:
+
+```powershell
+cd frontend
+npm install
+```
+
+Команда `npm install` устанавливает все необходимые зависимости, указанные в `package.json`.
+
+После установки зависимостей запускается сервер разработки React + Vite:
+
+```powershell
+npm run dev
+```
+
+При последующих запусках повторно выполнять `npm install` не требуется, если зависимости проекта не изменились.
+
 Адрес frontend: http://localhost:5173
 
 
 Запуск backend из корневой директории проекта:
 
 `.\backend\.venv\Scripts\python.exe -m uvicorn main:app --app-dir backend --reload --host 127.0.0.1 --port 8080`
+
+**Подготовка Python-окружения**
+
+Перед первым запуском backend необходимо создать виртуальное окружение Python и установить необходимые зависимости.
+
+Для этого из корневой директории проекта выполняются следующие команды:
+
+```powershell
+cd backend
+py -m venv .venv
+```
+
+Активация виртуального окружения:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Установка основных зависимостей проекта:
+
+```powershell
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Для разработки и запуска автоматизированных тестов также устанавливаются зависимости из `requirements-dev.txt`, если этот файл присутствует:
+
+```powershell
+pip install -r requirements-dev.txt
+```
+
+После установки зависимостей backend готов к локальному запуску.
+
+Виртуальное окружение создаётся отдельно на каждом компьютере и не включается в Git-репозиторий. При переносе проекта на другой компьютер его необходимо создать заново.
 
 Адрес backend: http://localhost:8080
 
@@ -517,7 +572,7 @@ npm run dev
 1. Создание резервной копии на исходном компьютере
 Выполняется команда:
 
-`docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -f /tmp/gamestore.dump`
+`docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -C -f /tmp/gamestore.dump`
 
 Затем файл копируется из контейнера PostgreSQL на компьютер:
 
@@ -536,11 +591,21 @@ npm run dev
 
 `docker cp .\gamestore.dump gamestore_db:/tmp/gamestore.dump`
 
+Останавливаем backend, чтобы предотвратить подключение к базе данных:
+
+`docker compose --env-file .env.docker -f docker-compose-with-init.yml stop backend`
+
+Прерываем оставшиеся подключения к gamestore:
+
+`docker exec gamestore_db psql -U postgres -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'gamestore' AND pid <> pg_backend_pid();"`
+
 Восстановление выполняется командой:
 
-`docker exec gamestore_db pg_restore -U postgres -d gamestore --clean --if-exists --no-owner --no-acl /tmp/gamestore.dump`
+`docker exec gamestore_db pg_restore -U postgres -d postgres --clean --if-exists --create --no-owner --no-acl --exit-on-error /tmp/gamestore.dump`
 
-Параметры --clean и --if-exists позволяют удалить существующие объекты перед восстановлением, а --no-owner и --no-acl позволяют не переносить исходные настройки владельцев и прав доступа.
+- --clean —  удалить существующую базу данных перед восстановлением.
+- --create — воссоздать базу данных, используя информацию из резервной копии.
+- --exit-on-error — немедленно остановиться, если операция восстановления не удалась.
 
 4. Проверка восстановления
 

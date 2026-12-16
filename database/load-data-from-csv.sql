@@ -1,1 +1,1 @@
-COPY games (title, release_date, genre, price) FROM '/db-data/games.csv' DELIMITER ',' CSV HEADER;
+COPY dlcs (game_id, title, release_date, price) FROM '/db-data/dlcs.csv' DELIMITER ',' CSV HEADER;

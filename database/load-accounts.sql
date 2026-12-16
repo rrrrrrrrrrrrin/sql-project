@@ -1,18 +1,3 @@
--- Read json data from games.json and insert into games table
-WITH json_data AS (
-     SELECT jsonb_array_elements(
-        pg_read_file('/db-data/games.json')::jsonb
-    ) AS data
-)
-INSERT INTO games (title, genre, release_date, price)
-SELECT 
-    data->>'title' AS title,
-    data->>'genre' AS genre,
-    (data->>'release_date')::date AS release_date,
-    (data->>'price')::numeric AS price
-FROM json_data
-ON CONFLICT (title) DO NOTHING;
-
 -- Find conflicts and display which field is already taken in accounts (username and/or email)
 WITH json_data AS (
      SELECT jsonb_array_elements(pg_read_file('/db-data/accounts.json')::jsonb) AS data
@@ -31,6 +16,7 @@ SELECT
 FROM parsed_data p
 JOIN accounts a ON a.username = p.username OR a.email = p.email;
 
+
 -- Read json data from accounts.json and insert into accounts table
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
@@ -45,7 +31,13 @@ parsed_data AS (
         data->>'email' AS email,
         -- Encrypts the raw JSON password using Blowfish (bf) salting
         crypt(data->>'password_hash', gen_salt('bf')) AS password_hash,
-        data->>'role' AS role
+
+        -- Use 'user' if role is missing or empty
+        COALESCE(
+            NULLIF(TRIM(data->>'role'), ''),
+            'user'
+        ) AS role
+        
     FROM json_data
 )
 INSERT INTO accounts (username, email, password_hash, role)
@@ -56,18 +48,39 @@ WHERE NOT EXISTS (
     WHERE a.username = p.username OR a.email = p.email
 );
 
--- Read reviews data from games.json and insert into game_reviews table
+
+-- Automatically connect publisher profiles with publisher accounts
 WITH json_data AS (
-     SELECT jsonb_array_elements(
-        pg_read_file('/db-data/reviews.json')::jsonb
+    SELECT jsonb_array_elements(
+        pg_read_file('/db-data/accounts.json')::jsonb
     ) AS data
+),
+publisher_accounts AS (
+    SELECT
+        data->>'username' AS username,
+        data->>'email' AS email,
+        data->>'publisher_name' AS publisher_name
+    FROM json_data
+    WHERE data->>'role' = 'publisher'
+      AND NULLIF(TRIM(data->>'publisher_name'), '') IS NOT NULL
 )
-INSERT INTO game_reviews (game_id, account_id, rating, review_text)
-SELECT 
-    (data->>'game_id')::integer AS game_id,
-    (data->>'account_id')::integer AS account_id,
-    (data->>'rating')::integer AS rating,
-    data->>'review_text' AS review_text
-FROM json_data
--- User can only leave one review per game, so we ignore duplicates
-ON CONFLICT (game_id, account_id) DO NOTHING;  
+
+UPDATE publishers p
+SET account_id = a.account_id
+FROM publisher_accounts pa
+JOIN accounts a
+    ON a.username = pa.username
+   AND a.email = pa.email
+WHERE p.name = pa.publisher_name
+  AND a.role = 'publisher'
+
+  -- Do not overwrite an existing publisher-account link
+  AND p.account_id IS NULL
+
+  -- One account can belong to only one publisher profile
+  AND NOT EXISTS (
+      SELECT 1
+      FROM publishers existing
+      WHERE existing.account_id = a.account_id
+  );
+ 

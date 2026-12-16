@@ -24,3 +24,22 @@ docker exec gamestore_db pg_restore -U postgres -d postgres --clean --if-exists 
 - --clean — remove the existing database before restoring.
 - --create — recreate the database using information from the backup.
 - --exit-on-error — stop immediately if a restore operation fails.
+
+
+Check tables:
+docker exec gamestore_db psql -U postgres -d gamestore -c "\dt"
+ 
+
+Files in gitignore that need to be in the project folder:
+.env.docker
+Frontend: npm install (node_modules)
+Backend: 
+.env
+And folder .venv:
+py --version
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+Install dependencies:
+pip install -r requirements.txt
+pip install -r requirements-dev.txt

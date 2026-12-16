@@ -341,4 +341,3 @@ stamp head не выполняет миграцию и не пересоздаё
 
 Проверь, что Alembic добавлен в backend/requirements.txt:
 Select-String -Path .\requirements.txt -Pattern "alembic"
-

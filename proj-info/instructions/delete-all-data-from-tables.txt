@@ -1,0 +1,26 @@
+BEGIN;
+
+TRUNCATE TABLE
+    game_publishers,
+    game_developers,
+    game_reviews,
+    library,
+    dlcs,
+    games,
+    developers,
+    publishers,
+    accounts
+RESTART IDENTITY CASCADE;
+
+COMMIT;
+
+
+
+SELECT
+    (SELECT COUNT(*) FROM accounts) AS accounts,
+    (SELECT COUNT(*) FROM games) AS games,
+    (SELECT COUNT(*) FROM dlcs) AS dlcs,
+    (SELECT COUNT(*) FROM library) AS library,
+    (SELECT COUNT(*) FROM game_reviews) AS reviews,
+    (SELECT COUNT(*) FROM developers) AS developers,
+    (SELECT COUNT(*) FROM publishers) AS publishers;

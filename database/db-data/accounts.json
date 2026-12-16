@@ -1,18 +1,28 @@
 [
     {
+        "account_id": 1,
         "username": "rin",
         "email": "st130961@student.spbu.ru",
         "password_hash": "amogus"
     },
     {
-        "username": "screamer",
-        "email": "LordScreamer@gmail.com",
-        "password_hash": "make1t7"
+        "account_id": 2,
+        "username": "cereza",
+        "email": "bAyon3tta@witch.com",
+        "password_hash": "mystery"
     },
     {
-        "username": "i-am-a-publisher",
+        "username": "publ1sher",
         "email": "i.am.a.publisher@example.com",
         "password_hash": "publisher123",
-        "role": "publisher"
+        "role": "publisher",
+        "publisher_name": "Publisher"
+    },
+    {
+        "username": "capcom_official",
+        "email": "publisher@capcom.com",
+        "password_hash": "temporary-password",
+        "role": "publisher",
+        "publisher_name": "Capcom"
     }
 ]
