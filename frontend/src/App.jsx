@@ -1755,7 +1755,11 @@ function App() {
                                             }));
                                         }}
                                     >
-                                        <span>Player reviews</span>
+                                        <span>
+                                            Player reviews
+                                            {reviews[game.game_id] &&
+                                                ` (${reviews[game.game_id].review_count})`}
+                                        </span>
 
                                         <span
                                             className={`reviews-arrow ${expandedReviews[game.game_id] ? "is-open" : ""
