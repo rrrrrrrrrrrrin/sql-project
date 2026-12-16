@@ -1,6 +1,8 @@
 NOW, in root folder (after Docker step (3) from proj-info/instructions/devops):
 docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d
 
+.\deploy.ps1
+
 
 BEFORE (without Docker compose for all services):
 1. In main folder: 

@@ -457,11 +457,11 @@ pgAdmin предоставляет веб-интерфейс для управл
 Для запуска всего приложения из корневой директории
 проекта выполняется команда:
 
-docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d --build
+`docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d --build`
 
 Для проверки состояния контейнеров используется команда:
 
-docker compose --env-file .env.docker -f docker-compose-with-init.yml ps
+`docker compose --env-file .env.docker -f docker-compose-with-init.yml ps`
 
 Адреса сервисов:
 
@@ -508,6 +508,45 @@ npm run dev
 локальная разработка и запуск полного приложения
 в Docker-контейнерах.
 
+### 4.5. Перенос базы данных на другой компьютер
+
+При развёртывании GameStore на другом компьютере можно перенести существующую базу данных PostgreSQL с помощью резервной копии.
+
+Для этого используется инструмент pg_dump, который создаёт резервную копию базы данных, и pg_restore, который восстанавливает её на другом компьютере.
+
+1. Создание резервной копии на исходном компьютере
+Выполняется команда:
+
+`docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -f /tmp/gamestore.dump`
+
+Затем файл копируется из контейнера PostgreSQL на компьютер:
+
+`docker cp gamestore_db:/tmp/gamestore.dump .\gamestore.dump`
+
+2. Перенос файла
+
+Файл gamestore.dump переносится на новый компьютер вместе с проектом или отдельным безопасным способом 
+(т. к. резервная копия содержит пользовательские данные и хеши паролей. Файл gamestore.dump не должен добавляться в публичный Git-репозиторий).
+
+На новом компьютере он должен находиться в корневой директории проекта, рядом с docker-compose-with-init.yml.
+
+3. Восстановление базы данных
+
+После запуска Docker Compose файл копируется в контейнер PostgreSQL:
+
+`docker cp .\gamestore.dump gamestore_db:/tmp/gamestore.dump`
+
+Восстановление выполняется командой:
+
+`docker exec gamestore_db pg_restore -U postgres -d gamestore --clean --if-exists --no-owner --no-acl /tmp/gamestore.dump`
+
+Параметры --clean и --if-exists позволяют удалить существующие объекты перед восстановлением, а --no-owner и --no-acl позволяют не переносить исходные настройки владельцев и прав доступа.
+
+4. Проверка восстановления
+
+После завершения восстановления можно проверить наличие таблиц:
+
+`docker exec gamestore_db psql -U postgres -d gamestore -c "\dt"`
 
 
 ## 5. CI/CD и автоматизация
@@ -582,8 +621,16 @@ Pull Request используется для проверки изменений
 Для запуска приложения используется Docker Compose,
 который управляет frontend, backend, PostgreSQL и pgAdmin.
 
-Развертывание может выполняться с помощью deployment script
+Развертывание может выполняться с помощью deployment script (deploy.ps1)
 или команды Docker Compose.
+
+PowerShell-скрипт deploy.ps1 автоматизирует запуск Docker Compose с использованием конфигурационного файла docker-compose-with-init.yml и переменных окружения из .env.docker.
+
+Основная команда развёртывания:
+`docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d --build`
+
+Для запуска приложения достаточно выполнить в PowerShell:
+`.\deploy.ps1`
 
 Для обновления приложения после получения изменений
 необходимо пересобрать и запустить Docker-контейнеры.

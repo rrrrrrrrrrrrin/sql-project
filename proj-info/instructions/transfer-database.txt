@@ -1,0 +1,15 @@
+Transfer existing database (docs/architecture-web/Architecture.md 4.5.).
+
+On old pc create a backup:
+docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -f /tmp/gamestore.dump
+
+docker cp gamestore_db:/tmp/gamestore.dump .\gamestore.dump
+
+
+Transfer gamestore.dump to new pc. Put it in root folder of the project.
+
+
+Start Docker Compose on the new PC, then copy and restore the backup:
+docker cp .\gamestore.dump gamestore_db:/tmp/gamestore.dump
+
+docker exec gamestore_db pg_restore -U postgres -d gamestore --clean --if-exists --no-owner --no-acl /tmp/gamestore.dumpen copy and restore the backup:
