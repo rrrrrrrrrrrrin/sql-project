@@ -1,45 +1,48 @@
-              GAMESTORE - APPLICATION ARCHITECTURE
-              ====================================
+# GAMESTORE — АРХИТЕКТУРА ПРИЛОЖЕНИЯ
+
+```text
+              GAMESTORE — АРХИТЕКТУРА ПРИЛОЖЕНИЯ
+              ==================================
 
 
                        +-------------+
-                       |    USER     |
+                       | ПОЛЬЗОВАТЕЛЬ|
                        +-------------+
                               |
                               v
                  +--------------------------+
-                 |       WEB BROWSER        |
+                 |      ВЕБ-БРАУЗЕР         |
                  |                          |
-                 |   GameStore Interface    |
+                 |   Интерфейс GameStore    |
                  +--------------------------+
                               |
                               v
         +--------------------------------------------+
-        |                  FRONTEND                  |
+        |                  ФРОНТЕНД                  |
         |                                            |
         |              React + Vite                  |
         |                                            |
         |  +--------------------------------------+  |
-        |  |            User Interface            |  |
+        |  |       ПОЛЬЗОВАТЕЛЬСКИЙ ИНТЕРФЕЙС     |  |
         |  |                                      |  |
-        |  |  - Game Catalog                      |  |
-        |  |  - Registration and Login            |  |
-        |  |  - Account Information               |  |
-        |  |  - Wallet Balance                    |  |
-        |  |  - Game Library                      |  |
-        |  |  - Game Purchasing                   |  |
-        |  |  - Game Reviews                      |  |
-        |  |  - Expandable DLC Lists              |  |
-        |  |  - Publisher Functions               |  |
-        |  |  - Game Publishing Form              |  |
-        |  |  - DLC Publishing Form               |  |          |  |
+        |  |  - Каталог игр                       |  |
+        |  |  - Регистрация и вход                |  |
+        |  |  - Информация об аккаунте            |  |
+        |  |  - Баланс кошелька                   |  |
+        |  |  - Игровая библиотека                |  |
+        |  |  - Покупка игр                       |  |
+        |  |  - Отзывы об играх                   |  |
+        |  |  - Раскрывающиеся списки DLC          |  |
+        |  |  - Функции издателя                   |  |
+        |  |  - Форма публикации игры              |  |
+        |  |  - Форма публикации DLC               |  |          |  |
         |  +--------------------------------------+  |
         |                                            |
-        |  Authentication: JWT in sessionStorage     |
+        |  Аутентификация: JWT в sessionStorage       |
         +--------------------------------------------+
                               |
                               |
-                    HTTP REQUESTS / JSON
+                    HTTP-ЗАПРОСЫ / JSON
 
                     GET  /api/games
                     GET  /api/me
@@ -61,12 +64,12 @@
                               |
                               v
         +--------------------------------------------+
-        |                  BACKEND                   |
+        |                   БЭКЕНД                   |
         |                                            |
         |                Python + FastAPI            |
         |                                            |
         |  +--------------------------------------+  |
-        |  |             API ENDPOINTS            |  |
+        |  |             API-ЭНДПОИНТЫ            |  |
         |  |                                      |  |
         |  |  - GET    /api/health                |  |
         |  |  - GET    /api/games                 |  |
@@ -94,37 +97,37 @@
         |                    |                       |
         |                    v                       |
         |  +--------------------------------------+  |
-        |  |          BUSINESS LOGIC              |  |
+        |  |             БИЗНЕС-ЛОГИКА            |  |
         |  |                                      |  |
-        |  |  - Pydantic Validation               |  |
-        |  |  - JWT Authentication                |  |
-        |  |  - Role and Permission Checks        |  |
-        |  |  - Request Processing                |  |
+        |  |  - Валидация Pydantic                |  |
+        |  |  - Аутентификация JWT                |  |
+        |  |  - Проверка ролей и прав доступа     |  |
+        |  |  - Обработка запросов                |  |
         |  +--------------------------------------+  |
         |                    |                       |
         |                    v                       |
         |  +--------------------------------------+  |
         |  |             SQLAlchemy ORM           |  |
         |  |                                      |  |
-        |  |  - Declarative ORM Models            |  |
-        |  |  - Session Management                |  |
+        |  |  - Декларативные ORM-модели          |  |
+        |  |  - Управление сессиями               |  |
         |  |  - SELECT / INSERT / UPDATE          |  |
-        |  |  - Object-Relational Mapping         |  |
-        |  |  - ORM Relationships                 |  |
+        |  |  - Объектно-реляционное отображение  |  |
+        |  |  - Связи ORM                         |  |
         |  +--------------------------------------+  |
         +--------------------------------------------+
                               |
                               |
-                         SQL QUERIES
+                         SQL-ЗАПРОСЫ
                               |
                               v
         +--------------------------------------------+
-        |                  DATABASE                  |
+        |                БАЗА ДАННЫХ                 |
         |                                            |
         |                 PostgreSQL                 |
         |                                            |
         |  +--------------------------------------+  |
-        |  |               TABLES                 |  |
+        |  |                ТАБЛИЦЫ               |  |
         |  |                                      |  |
         |  |  - accounts                          |  |
         |  |  - games                             |  |
@@ -139,44 +142,46 @@
         +--------------------------------------------+
                               ^
                               |
-                       DATABASE MANAGEMENT
+                  АДМИНИСТРИРОВАНИЕ БАЗЫ ДАННЫХ
                               |
                               |
                     +-------------------+
                     |      pgAdmin      |
                     |                   |
-                    | Database Admin   |
-                    | Interface         |
+                    | Интерфейс         |
+                    | администрирования |
+                    | базы данных       |
                     +-------------------+
 
 
-              DATA EXCHANGE AND AUTHENTICATION
-              ================================
+              ОБМЕН ДАННЫМИ И АУТЕНТИФИКАЦИЯ
+              ==============================
 
-              FRONTEND <------> BACKEND
-                  HTTP Requests / JSON
+              ФРОНТЕНД <------> БЭКЕНД
+                  HTTP-запросы / JSON
 
-              BACKEND <-------> DATABASE
+              БЭКЕНД <-------> БАЗА ДАННЫХ
                   SQLAlchemy / SQL
 
-              FRONTEND:
-                  Stores JWT token in sessionStorage.
+              ФРОНТЕНД:
+                  Хранит JWT-токен в sessionStorage.
 
-              BACKEND:
-                  Validates JWT and checks user roles.
+              БЭКЕНД:
+                  Проверяет JWT и роли пользователей.
 
-              DATABASE:
-                  Stores application data and relationships.
+              БАЗА ДАННЫХ:
+                  Хранит данные приложения и связи.
 
               pgAdmin:
-                  Provides database administration.
+                  Предоставляет интерфейс администрирования БД.
 
 
-                     DATABASE MIGRATIONS
+                     МИГРАЦИИ БАЗЫ ДАННЫХ
               =================================
 
                           Alembic
 
-             - Schema versioning
-             - Autogenerated migrations
-             - Upgrade / Downgrade
+             - Версионирование схемы
+             - Автоматически генерируемые миграции
+             - Применение / откат миграций
+```

@@ -1,64 +1,69 @@
-                  GAMESTORE - CI/CD PIPELINE
+# GAMESTORE — CI/CD PIPELINE
+
+```text
+                  GAMESTORE — CI/CD PIPELINE
                   ==========================
 
-                       DEVELOPER
+                       РАЗРАБОТЧИК
                            |
                            |
-                    Changes the code
-                           |
-                           v
-                    PUSH TO GITHUB
+                    Изменяет код
                            |
                            v
-                  GITHUB ACTIONS STARTS
+                    ОТПРАВКА В GITHUB
+                           |
+                           v
+                  ЗАПУСК GITHUB ACTIONS
                            |
               +------------+------------+
               |                         |
               v                         v
        FRONTEND CI                 BACKEND CI
        -----------                 ----------
-       npm ci                      Install Python
-              |                    dependencies
+       npm ci                      Установка Python-
+              |                    зависимостей
               v                         |
-       Run frontend tests               v
-              |                    Backend syntax check
-              v                         |
-       Vite production build            v
-       (static files)              Initialize test DB
+       Запуск frontend-тестов          v
+              |                    Проверка синтаксиса
+              v                    backend
+       Production-сборка Vite          |
+       (статические файлы)             v
+                                  Инициализация тестовой БД
                                         |
                                         v
-                                   Run backend tests
+                                  Запуск backend-тестов
               |                         |
               +------------+------------+
                            |
                            v
-                  BOTH JOBS SUCCESSFUL?
+                  ОБА ЭТАПА УСПЕШНЫ?
                            |
                      +-----+-----+
                      |           |
-                    NO          YES
+                    НЕТ         ДА
                      |           |
                      v           v
-                CI FAILURE    PUSH TO MAIN?
+                ОШИБКА CI    ОТПРАВКА В MAIN?
                                   |
                             +-----+-----+
                             |           |
-                           NO          YES
+                           НЕТ         ДА
                             |           |
                             v           v
-                         FINISH    BUILD DOCKER IMAGES
+                         ЗАВЕРШЕНИЕ  СБОРКА DOCKER-ОБРАЗОВ
                                         |
                                +--------+--------+
                                |                 |
                                v                 v
-                         FRONTEND IMAGE    BACKEND IMAGE
+                         FRONTEND-ОБРАЗ    BACKEND-ОБРАЗ
                                |                 |
                                +--------+--------+
                                         |
                                         v
-                              PUBLISH TO GHCR
+                              ПУБЛИКАЦИЯ В GHCR
                               (Docker Registry)
                                         |
                                         v
-                               IMAGES AVAILABLE
-                                FOR DEPLOYMENT
+                               ОБРАЗЫ ДОСТУПНЫ
+                                ДЛЯ РАЗВЁРТЫВАНИЯ
+```
