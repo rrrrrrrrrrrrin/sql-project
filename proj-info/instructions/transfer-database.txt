@@ -1,7 +1,7 @@
 Transfer existing database (docs/architecture-web/Architecture.md 4.5.).
 
 On old pc create a backup:
-docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -f /tmp/gamestore.dump
+docker exec gamestore_db pg_dump -U postgres -d gamestore -Fc -C -f /tmp/gamestore.dump
 
 docker cp gamestore_db:/tmp/gamestore.dump .\gamestore.dump
 
@@ -9,7 +9,18 @@ docker cp gamestore_db:/tmp/gamestore.dump .\gamestore.dump
 Transfer gamestore.dump to new pc. Put it in root folder of the project.
 
 
-Start Docker Compose on the new PC, then copy and restore the backup:
+Start Docker Compose on the new PC, then copy backup:
 docker cp .\gamestore.dump gamestore_db:/tmp/gamestore.dump
 
-docker exec gamestore_db pg_restore -U postgres -d gamestore --clean --if-exists --no-owner --no-acl /tmp/gamestore.dumpen copy and restore the backup:
+Stop the backend to prevent database connections:
+docker compose --env-file .env.docker -f docker-compose-with-init.yml stop backend
+
+Terminate remaining connections to gamestore:
+docker exec gamestore_db psql -U postgres -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'gamestore' AND pid <> pg_backend_pid();"
+
+Restore backup:
+docker exec gamestore_db pg_restore -U postgres -d postgres --clean --if-exists --create --no-owner --no-acl --exit-on-error /tmp/gamestore.dump
+
+- --clean — remove the existing database before restoring.
+- --create — recreate the database using information from the backup.
+- --exit-on-error — stop immediately if a restore operation fails.

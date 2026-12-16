@@ -172,7 +172,8 @@ It is just a check; it should already be installed from prev steps:
 
 12) Add the authentication imports in backend/main.py.
 
-13) Add JWT_SECRET_KEY to backend/.env (should be in backend's .gitignore). Don't share it
+13) Add JWT_SECRET_KEY to backend/.env (should be in backend's .gitignore). 
+Don't share it.
 JWT_SECRET_KEY=[secret_key] (I generated it online). 
 
 Python backend will read it via os.getenv(), just as it read DATABASE_URL.
