@@ -61,6 +61,13 @@ jobs:
           POSTGRES_DB: gamestore_test
         ports:
           - 5432:5432
+        # In GitHub: Setting → Secrets and variables → Actions →
+        # → in Secrets tab (secrets.) or Variables (vars.) →
+        # → Repository Secrets → 2 new repository secrets:
+        # 1. Name: DOCKERHUB_USERNAME, 
+        #    Secret: enter Docker Hub account username
+        # 2. Name: DOCKERHUB_TOKEN, 
+        #    Secret: enter a token generated at Docker Hub → Account Settings → Personal access tokens
         credentials:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
