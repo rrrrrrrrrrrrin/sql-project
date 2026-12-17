@@ -4,6 +4,10 @@ docker compose --env-file .env.docker -f docker-compose-with-init.yml up -d
 .\deploy.ps1
 
 
+Look at active containers:
+docker compose -f docker-compose-with-init.yml ps  
+
+
 BEFORE (without Docker compose for all services):
 1. In main folder: 
    docker compose -f docker-compose-with-init.yml up -d

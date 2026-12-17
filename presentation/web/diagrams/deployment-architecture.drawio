@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="4ZnxN7S_eFR0uZ1VLCgp">
+    <mxGraphModel dx="1625" dy="584" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="akOEIFYMPcA3jqUfUL20-67" edge="1" parent="1" source="akOEIFYMPcA3jqUfUL20-63" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6c8ebf;fontColor=#095C86;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#dae8fc;gradientColor=#7ea6e0;" target="akOEIFYMPcA3jqUfUL20-64" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="akOEIFYMPcA3jqUfUL20-63" parent="1" style="whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;gradientColor=#7ea6e0;" value="Frontend&lt;div&gt;React + Nginx&lt;/div&gt;&lt;div&gt;5173&amp;nbsp;→ 80&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-260" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="akOEIFYMPcA3jqUfUL20-68" edge="1" parent="1" source="akOEIFYMPcA3jqUfUL20-64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6c8ebf;fontColor=#095C86;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#dae8fc;gradientColor=#7ea6e0;" target="akOEIFYMPcA3jqUfUL20-65" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="akOEIFYMPcA3jqUfUL20-64" parent="1" style="whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;gradientColor=#7ea6e0;" value="Backend&lt;div&gt;FastAPI&lt;/div&gt;&lt;div&gt;8080&amp;nbsp;→ 8080&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-90" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="akOEIFYMPcA3jqUfUL20-65" parent="1" style="whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;gradientColor=#7ea6e0;" value="PostgreSQL&lt;div&gt;Database&lt;/div&gt;&lt;div&gt;5433&amp;nbsp;→ 5432&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="75" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="akOEIFYMPcA3jqUfUL20-66" parent="1" style="whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;gradientColor=#7ea6e0;" value="pgAdmin&lt;div&gt;Administration&lt;/div&gt;&lt;div&gt;5050&amp;nbsp;→ 80&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="210" y="180" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
