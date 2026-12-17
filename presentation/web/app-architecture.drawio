@@ -1,0 +1,93 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="4ZnxN7S_eFR0uZ1VLCgp">
+    <mxGraphModel dx="1960" dy="1101" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="jSzqAfWeiM2esPNInopX-30" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-11" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-13" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-11" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;rounded=1;labelBackgroundColor=none;fillColor=#d5e8d4;strokeColor=#82b366;roundedPerimeter=1;gradientColor=#97d077;" value="HTTP-запросы (JSON)" vertex="1">
+          <mxGeometry height="104.61538461538461" width="128.8235294117647" x="16.998823529411712" y="33.38692307692306" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-26" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-2" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#d5e8d4;strokeColor=#82b366;roundedPerimeter=1;gradientColor=#97d077;" value="Пользователь" vertex="1">
+          <mxGeometry height="48.28" width="90" x="-476.97" y="49.879999999999995" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-28" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-6" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-7" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#d5e8d4;strokeColor=#82b366;roundedPerimeter=1;gradientColor=#97d077;" value="Веб-браузер&lt;div&gt;Интерфейс GamStore&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72.42603550295858" width="103.68723098995696" x="-353.9068723098996" y="33.38692307692308" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-29" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-7" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-11" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-39" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-19" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-20" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-19" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;strokeColor=#82b366;fillColor=#d5e8d4;rounded=1;roundedPerimeter=1;gradientColor=#97d077;" value="SQL-запросы" vertex="1">
+          <mxGeometry height="80" width="120" x="181.00000000000006" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-41" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-22" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-24" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-22" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;strokeColor=#82b366;fillColor=#d5e8d4;rounded=1;roundedPerimeter=1;gradientColor=#97d077;" value="Администрирование&lt;div&gt;базы данных&lt;/div&gt;" vertex="1">
+          <mxGeometry height="91.72" width="128.82" x="-239" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#82b366;fillColor=#d5e8d4;roundedPerimeter=1;gradientColor=#97d077;" value="pgAdmin" vertex="1">
+          <mxGeometry height="60" width="120" x="-450" y="395.86" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-31" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="322" width="128.82352941176475" x="191.17647058823525" y="-12" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-12" parent="jSzqAfWeiM2esPNInopX-31" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;roundedPerimeter=1;gradientColor=#7ea6e0;" value="Endpoints /api" vertex="1">
+          <mxGeometry height="67" width="128.82" x="0.003529411764759516" y="92.00000000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-13" parent="jSzqAfWeiM2esPNInopX-31" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#d5e8d4;strokeColor=#82b366;roundedPerimeter=1;gradientColor=#97d077;" value="Backend&lt;div&gt;Python + FastAPI&lt;/div&gt;" vertex="1">
+          <mxGeometry height="78.46153846153845" width="128.8235294117647" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-17" parent="jSzqAfWeiM2esPNInopX-31" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;roundedPerimeter=1;gradientColor=#7ea6e0;" value="Бизнес-логика" vertex="1">
+          <mxGeometry height="67" width="128.82" x="0.003529411764759516" y="167" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-18" parent="jSzqAfWeiM2esPNInopX-31" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;roundedPerimeter=1;gradientColor=#7ea6e0;" value="SQLAlchemy ORM" vertex="1">
+          <mxGeometry height="60" width="128.82" x="0.003529411764759516" y="242" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-32" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="228.92" width="120" x="-148.69" y="-6.92" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-8" parent="jSzqAfWeiM2esPNInopX-32" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;roundedPerimeter=1;gradientColor=#7ea6e0;" value="Аутентификация: JWT в sessionStorage" vertex="1">
+          <mxGeometry height="72.43" width="120" y="156.48999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-7" parent="jSzqAfWeiM2esPNInopX-32" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#d5e8d4;strokeColor=#82b366;roundedPerimeter=1;gradientColor=#97d077;" value="Frontend&lt;div&gt;React + Vite&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72.43" width="120" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-15" parent="jSzqAfWeiM2esPNInopX-32" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#6c8ebf;fillColor=#dae8fc;roundedPerimeter=1;gradientColor=#7ea6e0;" value="Пользовательский интерфейс" vertex="1">
+          <mxGeometry height="60" width="120" y="84.92" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-33" connectable="0" parent="1" style="group" value="" vertex="1">
+          <mxGeometry height="118.27999999999997" width="120" x="-19" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-20" parent="jSzqAfWeiM2esPNInopX-33" style="rounded=1;whiteSpace=wrap;html=1;strokeColor=#82b366;fillColor=#d5e8d4;roundedPerimeter=1;gradientColor=#97d077;" value="База данных&lt;div&gt;PostgreSQL&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-21" parent="jSzqAfWeiM2esPNInopX-33" style="rounded=1;whiteSpace=wrap;html=1;labelBackgroundColor=none;fillColor=#dae8fc;strokeColor=#6c8ebf;roundedPerimeter=1;gradientColor=#7ea6e0;container=1;" value="Таблицы" vertex="1">
+          <mxGeometry height="48.28" width="120" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-38" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;curveGeometry=1;curved=1;" target="jSzqAfWeiM2esPNInopX-19">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="27.3" />
+              <mxPoint x="440" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="jSzqAfWeiM2esPNInopX-40" edge="1" parent="1" source="jSzqAfWeiM2esPNInopX-20" style="edgeStyle=none;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="jSzqAfWeiM2esPNInopX-22" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
