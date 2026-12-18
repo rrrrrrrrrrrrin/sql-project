@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="LxGhdQk422FIcZ9LIQXZ">
+    <mxGraphModel dx="980" dy="87" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-12" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="Запрос А&lt;div&gt;&lt;span style=&quot;color: rgb(0, 153, 77);&quot;&gt;SELECT FOR UPDATE&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-320" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-13" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="Запрос В&lt;div&gt;&lt;span style=&quot;color: rgb(0, 153, 0);&quot;&gt;SELECT FOR UPDATE&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-120" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-19" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="eNhOCFLCt-iVPM172Ogz-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-15" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;fontColor=#666666;" value="&lt;font style=&quot;font-size: 9px;&quot;&gt;закрепляет выбранные строки за текущей транзакцией до COMMIT/ROLLBACK&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-320" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-22" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-16" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.99;entryY=0.595;entryDx=0;entryDy=0;strokeColor=#82b366;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#d5e8d4;gradientColor=#97d077;" target="eNhOCFLCt-iVPM172Ogz-18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-16" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;fontColor=#666666;" value="&lt;font style=&quot;font-size: 10px;&quot;&gt;ожидание&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-120" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-21" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-17" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#457B9D;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#A8DADC;" target="eNhOCFLCt-iVPM172Ogz-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-17" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="Запрос А завершает транзакцию&lt;div&gt;&lt;font style=&quot;font-size: 9px; color: rgb(128, 128, 128);&quot;&gt;Баланс обновлен и блокировки строк снята&amp;nbsp;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-220" y="630" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-18" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="Запрос B продолжается&lt;div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 9px; color: rgb(128, 128, 128);&quot;&gt;Проверяет баланс&lt;/font&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="-220" y="730" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

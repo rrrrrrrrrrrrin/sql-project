@@ -90,6 +90,10 @@ class Account(Base):
         ),
     )
 
+    # Mapped[T] is a Python type annotation (left side) 
+    # used for static type checking and inferring basic SQL types, 
+    # while mapped_column() is a runtime function (right side) 
+    # used to configure database column details.
     account_id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,

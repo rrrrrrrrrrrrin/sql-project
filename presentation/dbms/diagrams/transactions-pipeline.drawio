@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="LxGhdQk422FIcZ9LIQXZ">
+    <mxGraphModel dx="1422" dy="87" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-6" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#996185;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#e6d0de;gradientColor=#d5739d;" target="eNhOCFLCt-iVPM172Ogz-3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-1" parent="1" style="whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;gradientColor=#d5739d;rounded=1;roundedPerimeter=1;" value="&lt;b&gt;BEGIN&lt;/b&gt;&lt;br&gt;&lt;div&gt;Начало транзакции&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="120" x="-240" y="540" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-7" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#996185;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#e6d0de;gradientColor=#d5739d;" target="eNhOCFLCt-iVPM172Ogz-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-2" parent="1" style="whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;gradientColor=#d5739d;rounded=1;roundedPerimeter=1;" value="&lt;div&gt;&lt;b&gt;SELECT FOR UPDATE&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Блокировка строки аккаунта&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="-250" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-8" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#996185;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#e6d0de;gradientColor=#d5739d;" target="eNhOCFLCt-iVPM172Ogz-5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-3" parent="1" style="whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;gradientColor=#d5739d;rounded=1;roundedPerimeter=1;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;&lt;b&gt;Check balance&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;Проверка достаточности средств&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="130" x="-245" y="690" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-4" parent="1" style="whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;gradientColor=#d5739d;rounded=1;roundedPerimeter=1;" value="&lt;div&gt;&lt;b&gt;UPDATE + INSERT&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Списание денег и добавление игры в библиотеку&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="140" x="-250" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-5" parent="1" style="whiteSpace=wrap;html=1;fillColor=#e6d0de;strokeColor=#996185;gradientColor=#d5739d;rounded=1;roundedPerimeter=1;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;&lt;b&gt;COMMIT / ROLLBACK&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;&lt;div&gt;Подтверждение или отмена изменений&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="140" x="-250" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=#d6b656;fillColor=#fff2cc;align=center;verticalAlign=middle;rounded=1;gradientColor=#ffd966;roundedPerimeter=1;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;Покупка игры&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="165" x="-262.5" y="490" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

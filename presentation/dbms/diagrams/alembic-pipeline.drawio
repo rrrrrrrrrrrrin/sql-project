@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="LxGhdQk422FIcZ9LIQXZ">
+    <mxGraphModel dx="1422" dy="87" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-35" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-23" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d6b656;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#fff2cc;gradientColor=#ffd966;" target="eNhOCFLCt-iVPM172Ogz-24" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-23" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="models.py&lt;div&gt;&lt;span style=&quot;color: rgb(153, 153, 153);&quot;&gt;SQLAlchemy moдели&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="130" x="-233.75" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-36" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-24" style="rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d6b656;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#fff2cc;gradientColor=#ffd966;" target="eNhOCFLCt-iVPM172Ogz-25" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-24" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="alembic revision&amp;nbsp;&lt;div&gt;--autogenerate&lt;div&gt;&lt;span style=&quot;color: rgb(179, 179, 179);&quot;&gt;Генерируем миграцию&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="122.5" x="-231.25" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-30" edge="1" parent="1" source="eNhOCFLCt-iVPM172Ogz-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d6b656;fontColor=#1D3557;defaultLabelBackgroundColor=page;labelPadding=0 4;fillColor=#fff2cc;gradientColor=#ffd966;" target="eNhOCFLCt-iVPM172Ogz-26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-25" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="Файл миграции&lt;div&gt;&lt;span style=&quot;color: rgb(179, 179, 179);&quot;&gt;Просмотреть изменения вручную&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="130" x="-233.75" y="635" as="geometry" />
+        </mxCell>
+        <mxCell id="eNhOCFLCt-iVPM172Ogz-26" parent="1" style="whiteSpace=wrap;html=1;rounded=1;roundedPerimeter=1;fillColor=#fff2cc;gradientColor=#ffd966;strokeColor=#d6b656;" value="alembic upgrade head&lt;div&gt;&lt;span style=&quot;color: rgb(153, 153, 153);&quot;&gt;Примени миграцию к PostgreSQL&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="130" x="-233.75" y="740" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
